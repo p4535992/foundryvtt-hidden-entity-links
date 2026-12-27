@@ -7,7 +7,7 @@
       "scope": "Ambito della regola",
       "world": "Modulo",
       "defaults": "Regole predefinite",
-      "applies": "Le regole valgono per gli elenchi attivi. Scegli un tipo per abilitarlo.",
+      "applies": "Scegli un tipo per attivare le regole. Solo i tipi attivi usano queste impostazioni.",
       "Actor": "Attori",
       "Item": "Oggetti",
       "JournalEntry": "Diari",
@@ -18,7 +18,7 @@
       "folder": "Cartella",
       "document": "Documento",
       "manage": "Attiva le regole per questo tipo di documento",
-      "off": "Regole disattivate per questo tipo. Le scelte salvate varranno alla riattivazione.",
+      "off": "Attiva questo tipo per applicarne le regole.",
       "offShort": "Regole disattivate",
       "container": "Nascondi la cartella e tutto il suo contenuto",
       "list": "Nell’elenco",
@@ -43,19 +43,18 @@
       "inheritHint": "Usa la regola più vicina tra cartella, tipo e modulo.",
       "autoHint": "Oscura i link alle voci nascoste. Gli altri seguono l’accesso Foundry.",
       "allowHint": "Mantieni attivo il link anche per una voce nascosta, se Foundry lo consente.",
-      "textHint": "Conserva l’etichetta originale e impedisci l’apertura dal link.",
-      "maskHint": "Sostituisci il titolo con un testo neutro e impedisci l’apertura dal link.",
+      "textHint": "Mantiene il titolo e impedisce l’apertura dal link.",
+      "maskHint": "Oscura il titolo e impedisce l’apertura dal link.",
       "deep": "Includi le sottocartelle",
-      "affected": "voci nell’ambito. Le eccezioni esistenti restano valide.",
+      "affected": "voci interessate, comprese le eccezioni.",
       "presets": "Scelte rapide",
       "secret": "Segreto",
       "merchant": "Solo link",
       "public": "Visibile",
       "clear": "Rimuovi regole locali",
-      "preview": "Anteprima giocatore",
       "player": "Giocatore",
-      "sample": "Documento di prova",
-      "empty": "Per l’anteprima servono un giocatore e un documento nell’ambito.",
+      "sample": "Documento",
+      "empty": "Seleziona un ambito con documenti e un giocatore per verificare le regole.",
       "noAccess": "Nessuno",
       "limited": "Limitato",
       "observer": "Osservatore",
@@ -66,10 +65,8 @@
       "visible": "Visibile",
       "native": "Link Foundry",
       "access": "Accesso Foundry",
-      "example": "Dal diario di bordo",
-      "see": "Vedi anche",
       "maskedTitle": "Riferimento nascosto",
-      "readOnly": "Accesso in sola lettura. Il documento può restare raggiungibile da altri strumenti di Foundry.",
+      "readOnly": "I permessi di Foundry restano invariati.",
       "local": "Regola locale",
       "search": "Cerca cartella o voce",
       "refine": "Affina la ricerca per vedere altre voci.",
@@ -79,7 +76,24 @@
       "save": "Salva regole",
       "confirm": "Scartare le modifiche e cambiare ambito?",
       "error": "Salvataggio incompleto. Verifica le impostazioni attuali.",
-      "gmSidebar": "Barra laterale GM"
+      "gmSidebar": "Barra laterale GM",
+      "typeDefaults": "Regole del tipo",
+      "on": "Sì",
+      "inactive": "No",
+      "noResults": "Nessun risultato.",
+      "source": "Da",
+      "containerHint": "Nasconde il percorso anche per le voci impostate su Mostra.",
+      "secretHint": "Nascondi e oscura",
+      "merchantHint": "Nascondi con link",
+      "publicHint": "Mostra con link",
+      "affectedOne": "voce interessata. Restano valide le eccezioni.",
+      "block": "Blocca",
+      "blockedLabel": "Bloccato",
+      "blockedNotice": "Questo link è bloccato.",
+      "secretBlockHint": "Nascondi e blocca",
+      "blockHint": "Mantiene il titolo e lo stile del link e ne blocca l’apertura.",
+      "autoBlockHint": "Blocca i link alle voci nascoste. Titoli e stili restano invariati.",
+      "summary": "Regole per giocatore"
     },
     "setting": {
       "rules": {
@@ -147,8 +161,8 @@
         "hint": "Mostra solo l’icona e il bordo colorato nella barra del GM, senza strisce o etichette."
       },
       "disguise-unreachable-links": {
-        "name": "Disattiva i link inaccessibili",
-        "hint": "Mostra come testo semplice i link con accesso insufficiente, anche negli elenchi non gestiti."
+        "name": "Blocca i link inaccessibili",
+        "hint": "Blocca i link con accesso insufficiente, anche negli elenchi non gestiti."
       },
       "level-permission-disguise-unreachable-links": {
         "name": "Permesso minimo per i link",
@@ -241,6 +255,10 @@
       "hidesettings": {
         "name": "Nascondi scheda · Impostazioni",
         "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "replace-links": {
+        "name": "Sostituisci i link bloccati",
+        "hint": "Disattivato di default. Mantiene titoli, stili e modifiche di altri moduli e blocca l’apertura. Attiva per sostituire i link bloccati con testo semplice o titoli oscurati."
       }
     },
     "label": {

@@ -16,16 +16,16 @@
 
 ## Summary
 
-Hidden Entity Links lets a GM control what players see in directories, scene navigation and standard Foundry links. Hide a secret journal and mask its references, or let players open a merchant through a link while keeping the actor out of the directory.
+Hidden Entity Links lets a GM control what players see in directories, scene navigation and standard Foundry links. Hide a journal and block its references, or let players open a merchant through a link while keeping the actor out of the directory.
 
-Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without additional modules.
+Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without additional modules. When enabled, **libWrapper** also checks calls to the standard document link method.
 
 ## Features
 
 - Hide or show individual actors, items, journal entries, roll tables, cards and scenes.
-- Set world, type, folder and document rules with a per-player preview in English or Italian.
+- Set world, type, folder and document rules with a per-player rule summary in English or Italian.
 - Filter directories by each player's ownership level. Manual overrides take priority.
-- Turn inaccessible links into plain text and hide selected sidebar tabs, soundtrack names and playlist controls.
+- Block inaccessible links without rewriting journal markup and hide selected sidebar tabs, soundtrack names and playlist controls.
 
 The GM can tell **Secret** (yellow lock) from **Link only** (turquoise chain) before saving. The same markers appear in the sidebar. Players see neither badge.
 
@@ -45,8 +45,8 @@ Back up the world before upgrading. Existing Hide and Show overrides carry over.
 
 1. As GM, open **Configure Settings → Hidden Entity Links → Edit visibility**. Select **Actors**, enable rules and save.
 2. Right-click a merchant in the Actors directory and choose **Visibility and links**.
-3. Choose **Link only** to keep a direct link available or **Secret** to mask the title and prevent opening through that link.
-4. Choose a player, check the preview and save. Use **Clear local rules** to inherit again.
+3. Choose **Link only** to keep a direct link available or **Secret** to prevent opening through that link. Players still see the title by default.
+4. Choose a player, check the rule summary and save. Use **Clear local rules** to inherit again.
 
 > [!IMPORTANT]
 > Use Foundry ownership to protect private content. This module never changes permissions. Other routes, including macros and tokens, remain available to authorized users. Disable the module and reload to restore native visibility and links.

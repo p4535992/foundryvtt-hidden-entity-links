@@ -20,12 +20,12 @@ Use `npm run check:workflows` for a quick local check of the GitHub Actions file
 Use a separate world with only Hidden Entity Links enabled. Sign in as a GM and a player on separate clients. Use disposable documents for scene tests.
 
 1. Give the player **Limited** ownership of a test actor and **Observer** ownership of a second actor. Put both in one folder and link the first from a journal entry the player can read.
-2. In **Edit visibility → Actors**, enable the rules and choose **Limited and below**. The first actor should disappear and its journal link should be masked.
+2. In **Edit visibility → Actors**, enable the rules and choose **Limited and below**. The first actor should disappear and the journal link should keep its title and styling. Clicking it should leave the target closed.
 3. Use **Show entity** on the first actor, then **Clear visibility override**. Verify that the player sees the actor and then returns to the filtered view. Use **Hide entity** on the second actor and check the GM marker.
 4. Test **Hide this folder** and **Unhide this folder**. Confirm that the document overrides survive. Compare this with the bulk folder actions.
-5. Set the first actor’s link to **Active**. Turn on link disguise and raise its minimum permission to **Observer**. The first actor's link should become plain text for the player.
+5. Set the first actor’s link to **Active**. Enable **Block inaccessible links** and raise its minimum permission to **Observer**. The first actor's link should be blocked. Enable **Replace blocked links** and verify that the restricted link becomes plain text. Disable it and confirm the original link returns.
 6. Test hidden tabs, soundtrack controls and scene navigation on the player client. Compare the [scene settings](configuration.md#scenes-and-navigation) before and after each command. Ownership, navigation and names should stay identical.
-7. Hide folder entries recursively. Check an existing exception and a new document in a subfolder. Confirm that a masked label also appears in player chat.
+7. Hide folder entries recursively. Check an existing exception and a new document in a subfolder. Confirm that blocked references also prevent opening from player chat.
 8. Disable the module and reload the player. Verify that the entry and link are back and native ownership is unchanged. Re-enable the module.
 9. Reload both clients, check the browser console for errors and confirm the saved overrides still apply.
 

@@ -89,6 +89,7 @@ export function ruleContext(type, draft) {
     inherit,
     filter,
     draft,
+    replaceLinks: setting("replace-links"),
     tab: setting("hide" + (tabs[type] ?? group)),
   };
 }
@@ -114,10 +115,10 @@ export function markerKind(doc, context, markInherited = false) {
   const link = local.link || path.link;
   if ((!folder && path.blocker) || list === "hide") {
     if (link === "allow") return "merchant";
-    if (link === "text") return "text";
+    if (link === "text" && context.replaceLinks) return "text";
     return "secret";
   }
-  if (link === "mask" || link === "text") return link;
+  if (link === "mask" || link === "text") return context.replaceLinks ? link : "block";
   if (local.list === "show") return "show";
   if (local.link || (markInherited && !folder)) return "inherit";
   return null;
@@ -174,6 +175,7 @@ export function explainVisibility(target, user, context = ruleContext(rootDocume
     listSource: local.list ? doc.uuid : (inherited?.listSource?.uuid ?? inherited?.listSource),
     linkSource: local.link ? doc.uuid : (inherited?.linkSource?.uuid ?? inherited?.linkSource),
     link,
+    linkBlocked: link !== "allow",
     policy,
   };
 }

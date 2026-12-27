@@ -6,43 +6,53 @@ As a GM, open **Configure Settings → Hidden Entity Links → Edit visibility**
 
 ## Defaults and exceptions
 
-Set the directory and link choices independently. Each choice uses the nearest explicit rule, starting with the individual document, then the innermost folder, its parents, the document type and the world default. **Inherit** removes that local choice. At the world level **Foundry** leaves the directory alone. By default **Auto** masks references to hidden entries.
+On the **Module** screen, **On** and **Off** show which types use the rules. Select a type to browse its folders and entries. Choose **Type defaults** to return to its settings.
+
+For a common case, start with **Secret**, **Link only** or **Visible**. The highlighted button shows the pair of local choices. Editing one of the two controls can clear the highlight. The right column shows which rules will apply to the selected player after saving.
+
+Set the directory and link choices independently. Each choice uses the nearest explicit rule, starting with the individual document, then the innermost folder, its parents, the document type and the world default. **Inherit** removes that local choice. At the world level **Foundry** leaves the directory alone. By default **Auto** blocks references to hidden entries.
 
 - **Directory** controls a row. **Show** can keep an entry visible to a player only if Foundry already lists it. A type's ownership filter applies when that type inherits its directory rule, before falling back to the world default.
-- **Include subfolders** extends a folder rule to nested entries. New documents automatically use the rule. Moving a document changes which folder rules apply and preserves its own choices. The preview counts the documents in scope, including exceptions.
+- **Include subfolders** extends a folder rule to nested entries. New documents automatically use the rule. Moving a document changes which folder rules apply and preserves its own choices. The summary counts the documents in scope, including exceptions.
 - **Hide the folder and everything inside** hides the entire path, including rows explicitly marked **Show**. To allow visible exceptions, keep the folder visible and use **Hide** for its entries. A hidden sidebar tab also removes the path through that tab. Tab switches are independent of link policy.
-- **Player preview** shows the selected player's directory rule, the source of each choice, a sample reference and their native ownership level. The sample is a preview. Foundry decides which document views the user may actually open.
+- **Player rules** shows the directory and link rules for the selected player and document, where each rule comes from and the player's ownership level. Foundry determines which views the player can open.
 - **Clear local rules** resets the choices at the current scope. Save to apply, or use **Discard**. The separate world reset preserves folder and document flags.
 
 | Quick choice  | Directory | Standard content links                                                        |
 | ------------- | --------- | ----------------------------------------------------------------------------- |
-| **Secret**    | Hide      | Mask the title and block activation.                                          |
+| **Secret**    | Hide      | Block activation. The title stays visible by default.                         |
 | **Link only** | Hide      | Keep an active reference subject to native access and any configured minimum. |
 | **Visible**   | Show      | Keep the normal link where access allows.                                     |
 
 ## Links and player access
 
-**Auto** masks a hidden destination, including a document inside a hidden folder. **Active** opts into a direct link even when the row is hidden. **Text only** keeps the original title and removes the action. **Mask** replaces both the label and the action with a neutral reference. A link to an individual journal page uses the parent journal rules and checks access to the page itself.
+**Auto** blocks links to hidden destinations, including documents inside hidden folders. **Block** prevents opening via a link even when the entry is visible. **Active** allows the normal Foundry action subject to access checks. A link to an individual journal page uses the parent journal rules and checks access to the page itself.
+
+By default players still see the original title, icons, tooltips and styles. The module checks the action when the player uses a link and leaves its HTML intact. Use a neutral label when a title could reveal a spoiler. The yellow lock in the GM sidebar indicates a blocked link.
+
+To conceal titles, a GM can enable **Configure Settings → Hidden Entity Links → Replace blocked links**. This optional mode substitutes an inert label on the player's screen. **Text only** preserves the title, while **Mask** shows a neutral label. Existing rules use these choices again when this option is enabled. Turning it off restores the original anchors. Other modules that decorate links work best with replacement off.
+
+The main window checks clicks and drag actions before they reach the standard Foundry handler. If **libWrapper** is active, the module also checks calls to `_onClickDocumentLink` on managed document classes and journal pages. The **activateNote** hook checks map notes. Custom handlers that open a sheet directly can bypass these checks.
 
 Rendered Foundry content links are covered in journals, chat, sheet descriptions and roll results, including dynamically added standard anchors in the main window. Changes apply to open views. A blocked link also prevents the normal map note activation for that journal or page. The icon, its label and unrelated map objects stay in place. Use safe names for visible notes.
 
 > [!IMPORTANT]
-> This module changes presentation. It never writes native ownership, scene navigation or journal text. A user with permission may still access the original via a token, a macro, a UUID, another module or a sheet already open. Raw text, editor source, custom actions, compendium indexes and separate browser windows are outside the world link rules. Use Foundry permissions to protect sensitive material. Disabling the module and reloading restores native behavior. Saved module settings and flags are inert while disabled.
+> This module changes presentation. It never writes native ownership, scene navigation or journal text. A user with permission may still access the original via a token, a macro, a UUID, another module or a sheet already open. Raw text, editor source, custom actions and compendium indexes are outside the world link rules. Detached windows only receive the document method check when libWrapper is active. Use Foundry permissions to protect sensitive material. Disabling the module and reloading restores native behavior. Saved module settings and flags are inert while disabled.
 
 ## GM sidebar markers
 
-Check **GM sidebar** in the right column of the editor. It previews the draft, while the actual sidebar shows saved choices. The preview also works in a world without a player account. The separate player preview requires a player.
+Check **GM sidebar** in the right column of the editor. It previews the draft, while the actual sidebar shows saved choices. The preview also works in a world without a player account.
 
 ![The GM’s journal sidebar with Secret and Link only entries](images/v14/gm-sidebar.png)
 
-| Marker                                                   | Meaning                                                                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Yellow and black stripes with a lock                     | **Secret** hides the entry and masks the link.                                        |
-| Turquoise stripes in the opposite direction with a chain | **Link only** hides the entry and retains the native access check.                    |
-| Blue check                                               | An explicit **Show** choice. Foundry still controls access.                           |
-| Purple letter or crossed eye                             | **Text only** or **Mask** is applied to links. Check directory visibility separately. |
+| Marker                                                   | Meaning                                                                                                               |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Yellow and black stripes with a lock                     | **Secret** hides the entry and blocks the link.                                                                       |
+| Turquoise stripes in the opposite direction with a chain | **Link only** hides the entry and retains the native access check.                                                    |
+| Blue check                                               | An explicit **Show** choice. Foundry still controls access.                                                           |
+| Purple broken link, letter or crossed eye                | A link is blocked. Replacement mode distinguishes **Text only** from **Mask**. Check directory visibility separately. |
 
-The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player preview**. **Compact markers** keeps an icon and a colored edge, with no background pattern or label.
+The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player rules**. **Compact markers** keeps an icon and a colored edge, with no background pattern or label.
 
 [![Apply a folder rule, then make an exception](images/v14/folder-rules.gif)](videos/v14/folder-rules.webm)
 
@@ -82,7 +92,7 @@ Version 14 changes only the display. Earlier versions could disable navigation o
 
 ## Links, tabs and soundtracks
 
-- **Disguise inaccessible links** also filters links outside managed directories. The default minimum is **Limited**. Raise **Minimum ownership for links** to restrict activation further. Choose **Mask** to conceal a sensitive title.
+- **Block inaccessible links** also filters links outside managed directories. The default minimum is **Limited**. Raise **Minimum ownership for links** to restrict activation further. Enable **Replace blocked links** to use **Mask** for sensitive titles.
 - Use the **Hide … tab** switches to hide [sidebar tabs](images/sidebar-tabs.jpg) for players. Keep Settings available for client preferences. When a tab disappears, the module selects another available tab.
 - **Hide soundtrack details** hides [track names and playback controls](images/hidden-soundtrack.png) while leaving global volume controls available.
 - **Character selection folder** limits the choices in user configuration. The current character stays selected. Choose **All actor folders** to remove the folder restriction.

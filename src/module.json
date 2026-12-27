@@ -51,6 +51,7 @@
   "relationships": {
     "systems": [],
     "requires": [],
+    "recommends": [{ "id": "lib-wrapper", "type": "module" }],
     "conflicts": [
       {
         "id": "disguise-unreachable-links",

@@ -25,7 +25,7 @@ This is a visibility check. Hidden parent folders and tabs are separate. A disab
 `api.explainVisibility(documentUuid, userId)` returns the module decision for a world document or an embedded link. Missing targets, unknown users and compendium documents return `null`. The legacy `isHidden` call remains independent of hidden containers.
 
 - `hidden` describes the entry rule. `blockedBy` identifies a hidden ancestor by UUID. `tabHidden` identifies a hidden tab. `directoryHidden` combines these presentation rules.
-- `policy` is the chosen link policy. `link` is the resulting presentation, one of `allow`, `text` or `mask`. Foundry still checks the requested action.
+- `policy` is the chosen link policy. Use `linkBlocked` to check whether activation is blocked. The existing `link` result keeps the values `allow`, `text` and `mask` for compatibility. Both `text` and `mask` block activation and keep the original label unless **Replace blocked links** is enabled. Foundry still checks the requested action.
 - `listSource` and `linkSource` identify the scope that supplied each value. Either may be absent when `managed` is false.
 
 ## Rendering helpers

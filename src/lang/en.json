@@ -62,8 +62,8 @@
         "hint": "Keep the status icon and a colored edge in the GM sidebar without stripes or labels."
       },
       "disguise-unreachable-links": {
-        "name": "Disguise inaccessible links",
-        "hint": "Display restricted content links as plain text, including in unmanaged directories."
+        "name": "Block inaccessible links",
+        "hint": "Block links with insufficient ownership, including in unmanaged directories."
       },
       "level-permission-disguise-unreachable-links": {
         "name": "Minimum ownership for links",
@@ -159,7 +159,11 @@
       },
       "rules": {
         "name": "Visibility and links",
-        "hint": "Set defaults, choose exceptions and preview the result for a player. Foundry permissions stay unchanged."
+        "hint": "Set defaults and exceptions and check the rules for a player. Foundry permissions stay unchanged."
+      },
+      "replace-links": {
+        "name": "Replace blocked links",
+        "hint": "Off by default. Keep the original label, styles and other modules’ changes while preventing activation. Enable to replace blocked links with plain text or a masked title."
       }
     },
     "label": {
@@ -183,11 +187,11 @@
     "panel": {
       "title": "Visibility and links",
       "open": "Edit visibility",
-      "hint": "Set defaults, choose exceptions and preview the result for a player. Foundry permissions stay unchanged.",
+      "hint": "Set defaults and exceptions and check the rules for a player. Foundry permissions stay unchanged.",
       "scope": "Rule scope",
       "world": "Module",
       "defaults": "World defaults",
-      "applies": "Defaults apply to managed directories. Select a type to enable it.",
+      "applies": "Select a type to enable its rules. Only types marked On use these defaults.",
       "Actor": "Actors",
       "Item": "Items",
       "JournalEntry": "Journals",
@@ -198,7 +202,7 @@
       "folder": "Folder",
       "document": "Document",
       "manage": "Enable rules for this document type",
-      "off": "Rules for this type are off. Saved choices take effect when enabled.",
+      "off": "Enable this type to apply its rules.",
       "offShort": "Rules disabled",
       "container": "Hide the folder and everything inside",
       "list": "Directory",
@@ -226,16 +230,15 @@
       "textHint": "Keep the original label and prevent opening via this link.",
       "maskHint": "Replace the title with a neutral label and prevent opening via this link.",
       "deep": "Include subfolders",
-      "affected": "entries in scope. Existing exceptions are preserved.",
+      "affected": "entries in scope, including any exceptions.",
       "presets": "Quick choices",
       "secret": "Secret",
       "merchant": "Link only",
       "public": "Visible",
       "clear": "Clear local rules",
-      "preview": "Player preview",
       "player": "Player",
-      "sample": "Example document",
-      "empty": "Preview requires a player and a document in this scope.",
+      "sample": "Document",
+      "empty": "Select a player and a scope with documents to check the rules.",
       "noAccess": "None",
       "limited": "Limited",
       "observer": "Observer",
@@ -246,10 +249,8 @@
       "visible": "Visible",
       "native": "Foundry link",
       "access": "Foundry access",
-      "example": "Journal preview",
-      "see": "See also",
       "maskedTitle": "Hidden reference",
-      "readOnly": "Access is read-only here. Players may still open the document through other Foundry tools.",
+      "readOnly": "Foundry permissions stay unchanged.",
       "local": "Local rule",
       "search": "Find a folder or entry",
       "refine": "Refine the search to see more entries.",
@@ -259,7 +260,24 @@
       "save": "Save rules",
       "confirm": "Discard unsaved changes and switch scope?",
       "error": "Could not save all rules. Review the current settings.",
-      "gmSidebar": "GM sidebar"
+      "gmSidebar": "GM sidebar",
+      "typeDefaults": "Type defaults",
+      "on": "On",
+      "inactive": "Off",
+      "noResults": "No matches.",
+      "source": "From",
+      "containerHint": "This hides the entire path, even for entries set to Show.",
+      "secretHint": "Hide & mask",
+      "merchantHint": "Hide & keep link",
+      "publicHint": "Show & keep link",
+      "affectedOne": "entry in scope. Existing exceptions still apply.",
+      "block": "Block",
+      "blockedLabel": "Blocked",
+      "blockedNotice": "This link is blocked.",
+      "secretBlockHint": "Hide & block",
+      "blockHint": "Keep the original title and appearance. Prevent opening this link.",
+      "autoBlockHint": "Block links to hidden entries. Titles and styles stay unchanged.",
+      "summary": "Player rules"
     }
   }
 }

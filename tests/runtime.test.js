@@ -5,7 +5,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runBuild } from "../build/build.js";
-import { hideNavigation, markerKind, ruleContext } from "../src/scripts/visibility.js";
+import { explainVisibility, hideNavigation, markerKind, ruleContext } from "../src/scripts/visibility.js";
+import { modeFor } from "../src/scripts/links.js";
 import { MODULE_ID } from "../src/scripts/constants.js";
 import { HiddenEntityLinkPermissions } from "../src/scripts/hidden-entity-link-models.js";
 
@@ -231,7 +232,69 @@ test("the production bundle registers the Foundry 14 visibility rules and native
     assert.equal(frames.length, 0);
   });
 
-  await t.test("repeated sheet links resolve once per render and recheck changed permissions", () => {
+  await t.test("the default guard leaves sheet markup alone and checks rules at activation", (t) => {
+    const listeners = new Map(),
+      wrappers = new Map();
+    globalThis.document = {
+      addEventListener: (key, fn, capture) => {
+        assert.equal(capture, true);
+        listeners.set(key, fn);
+      },
+    };
+    globalThis.CONFIG = {
+      Actor: {
+        documentClass: class {
+          _onClickDocumentLink() {}
+        },
+      },
+    };
+    globalThis.libWrapper = {
+      register(id, path, fn, type) {
+        assert.equal(id, MODULE_ID);
+        assert.equal(type, "MIXED");
+        wrappers.set(path, fn);
+      },
+    };
+    game.modules.set("lib-wrapper", { active: true });
+    t.after(() => {
+      game.modules.delete("lib-wrapper");
+      delete globalThis.document;
+      delete globalThis.CONFIG;
+      delete globalThis.libWrapper;
+      settings.set("hide-actors", false);
+      actor.unsetFlag(MODULE_ID, "link");
+    });
+    settings.set("hide-actors", true);
+    delete actor.pack;
+    actor.ownership = levels.OBSERVER;
+    actor.setFlag(MODULE_ID, "link", "mask");
+    assert.equal(settings.get("replace-links"), false);
+    hooks.get("ready")();
+    const sheet = { querySelectorAll: t.mock.fn() };
+    hooks.get("renderJournalEntrySheet")({}, sheet);
+    assert.equal(sheet.querySelectorAll.mock.callCount(), 0);
+    const anchor = Object.freeze({ dataset: Object.freeze({ uuid: actor.uuid }) });
+    const event = {
+      target: { closest: () => anchor },
+      preventDefault: t.mock.fn(),
+      stopImmediatePropagation: t.mock.fn(),
+    };
+    for (const name of ["click", "auxclick", "dragstart", "contextmenu"]) listeners.get(name)(event);
+    assert.equal(event.preventDefault.mock.callCount(), 4);
+    assert.equal(event.stopImmediatePropagation.mock.callCount(), 4);
+    const invoke = wrappers.get("CONFIG.Actor.documentClass.prototype._onClickDocumentLink");
+    const open = t.mock.fn(() => "opened");
+    assert.equal(invoke.call(actor, open, event), false);
+    assert.equal(open.mock.callCount(), 0);
+    actor.setFlag(MODULE_ID, "link", "allow");
+    listeners.get("click")(event);
+    assert.equal(event.preventDefault.mock.callCount(), 4);
+    assert.equal(invoke.call(actor, open, event), "opened");
+    assert.equal(open.mock.callCount(), 1);
+    assert.equal(open.mock.calls[0].arguments[0], event);
+  });
+  await t.test("opt-in replacement resolves repeated links once per render and rechecks permissions", () => {
+    settings.set("replace-links", true);
     settings.set("disguise-unreachable-links", true);
     const resolve = t.mock.method(globals.foundry.utils, "fromUuidSync");
     const link = {
@@ -324,6 +387,31 @@ test("the production bundle registers the Foundry 14 visibility rules and native
     actor.unsetFlag(MODULE_ID, "hidden");
     settings.set("hide-actors", false);
   });
+});
+
+test("player rules check page permissions and unsaved overrides without switching the GM or saving", (t) => {
+  const gm = { isGM: true };
+  const player = { isGM: false };
+  const settings = {
+    "hide-journals": true,
+    rules: {},
+    "disguise-unreachable-links": true,
+    "level-permission-disguise-unreachable-links": 2,
+  };
+  const journal = { documentName: "JournalEntry", uuid: "JournalEntry.source", getFlag: () => undefined };
+  const page = { parent: journal, testUserPermission: (user) => user === player };
+  const pack = { visible: false };
+  globalThis.game = { user: gm, settings: { get: (_, key) => settings[key] }, packs: new Map([["test.pack", pack]]) };
+  t.after(() => {
+    delete globalThis.game;
+  });
+  const draft = { type: "JournalEntry", scope: journal, enabled: true, rule: { link: "mask" } };
+  assert.equal(explainVisibility(page, player, ruleContext("JournalEntry", draft)).link, "mask");
+  assert.equal(explainVisibility(page, player).link, "allow");
+  assert.equal(explainVisibility(page, { isGM: false }).link, "text");
+  assert.equal(modeFor({ dataset: { pack: "test.pack" } }, new Map()), "text");
+  assert.equal(globalThis.game.user, gm);
+  assert.deepEqual(settings.rules, {});
 });
 
 test("scene navigation respects its own switches and leaves scene data untouched", (t) => {

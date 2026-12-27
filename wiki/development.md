@@ -48,7 +48,7 @@ See the [build tools reference](../build/README.md) for the other commands. The 
 | `src/scripts/context-menus.js`             | Native commands for single entries and folders                       |
 | `src/scripts/visibility.js`                | Ownership filters, override precedence and UUID resolution           |
 | `src/styles/module.scss`                   | Sass compiled to `styles/module.css` using the injected `$module-id` |
-| `src/scripts/panel.js`                     | GM editor for rules and player previews                              |
+| `src/scripts/panel.js`                     | GM editor with a per-player rule summary                             |
 | `src/scripts/links.js`                     | Live content links and map note activation                           |
 | `src/lang/en.json`, `src/lang/it.json`     | English and Italian translations                                     |
 | `build/` and `tests/`                      | Development scripts and Node test suites                             |

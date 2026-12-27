@@ -1,14 +1,16 @@
 # Foundry VTT 14 video tutorials
 
-These short recordings use two real Foundry 14.371 sessions with D&D 5e 6.1.2. The captions are in Italian and English. Choose a WebM link to pause, replay or view the full-size recording. The GIFs below play on a loop.
+These tutorials show the GM and player views in Foundry 14.371 with D&D 5e 6.1.2. The GIFs below use English captions. Select a GIF to open the full-size WebM with playback controls.
 
-| Goal                                       | Full-size video                                         |
-| ------------------------------------------ | ------------------------------------------------------- |
-| Enable a document type and set defaults    | [World settings](videos/v14/world-defaults.webm)        |
-| Tell hidden links apart in the GM sidebar  | [Secret and Link only](videos/v14/sidebar-markers.webm) |
-| Hide a folder’s contents with an exception | [Folder rules](videos/v14/folder-rules.webm)            |
-| Check the result as a player               | [Player view](videos/v14/player-links.webm)             |
-| Filter the scene navigation bar            | [Scene navigation](videos/v14/scene-navigation.webm)    |
+The five original recordings with Italian and English captions are available in the last column. Their filenames end in `_it`. These earlier videos show title replacement. Enable **Replace blocked links** to use that behavior.
+
+| Tutorial                    | English                                                                           | Italiano + English                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| World defaults              | [WebM](videos/v14/world-defaults.webm) · [GIF](images/v14/world-defaults.gif)     | [WebM](videos/v14/world-defaults_it.webm) · [GIF](images/v14/world-defaults_it.gif)     |
+| Secret and Link only        | [WebM](videos/v14/sidebar-markers.webm) · [GIF](images/v14/sidebar-markers.gif)   | [WebM](videos/v14/sidebar-markers_it.webm) · [GIF](images/v14/sidebar-markers_it.gif)   |
+| Folder rules and exceptions | [WebM](videos/v14/folder-rules.webm) · [GIF](images/v14/folder-rules.gif)         | [WebM](videos/v14/folder-rules_it.webm) · [GIF](images/v14/folder-rules_it.gif)         |
+| Player view                 | [WebM](videos/v14/player-links.webm) · [GIF](images/v14/player-links.gif)         | [WebM](videos/v14/player-links_it.webm) · [GIF](images/v14/player-links_it.gif)         |
+| Scene navigation            | [WebM](videos/v14/scene-navigation.webm) · [GIF](images/v14/scene-navigation.gif) | [WebM](videos/v14/scene-navigation_it.webm) · [GIF](images/v14/scene-navigation_it.gif) |
 
 ## 1. Enable journal rules
 
@@ -20,7 +22,7 @@ In **Configure Settings → Hidden Entity Links → Edit visibility**, choose **
 
 Right-click a journal and open **Visibility and links**. The **GM sidebar** sample updates before you save. After you save, compare the actual directory on the right.
 
-- The yellow and black stripes with a lock mean **Secret**. The player sees a neutral label in place of the link.
+- The yellow and black stripes with a lock mean **Secret**. Players see the original title. Clicking the link leaves the journal closed.
 - The opposite turquoise stripes with a chain mean **Link only**. The entry stays hidden and the link follows the player's Foundry access.
 
 [![Compare the two markers on the right after saving each choice](images/v14/sidebar-markers.gif)](videos/v14/sidebar-markers.webm)
@@ -33,9 +35,9 @@ Open the folder editor, choose **Secret** and keep **Include subfolders** checke
 
 ## 4. Follow a link as a player
 
-The player can open **Captain Vela** from the log even though the captain is absent from the directory. Watch the separate ledger reference as the GM changes **Mask** to **Text only**, then **Active**. The log stays open throughout.
+The player can open **Captain Vela** from the log even though the captain is absent from the directory. The ledger link initially shows a warning. The GM changes the rule to **Active** and the same link opens the ledger. The log stays open throughout.
 
-[![A player opens the captain’s link and watches another reference change](images/v14/player-links.gif)](videos/v14/player-links.webm)
+[![A player opens the captain’s link and tries a second link before and after the GM allows it](images/v14/player-links.gif)](videos/v14/player-links.webm)
 
 ## 5. Hide a scene in navigation
 

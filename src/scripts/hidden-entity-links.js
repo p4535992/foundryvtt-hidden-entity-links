@@ -21,6 +21,7 @@ const indexes = new WeakMap();
 
 const badgeIcons = {
   secret: "lock",
+  block: "link-slash",
   merchant: "link",
   text: "font",
   mask: "eye-slash",

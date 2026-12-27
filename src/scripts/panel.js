@@ -1,6 +1,7 @@
 import { MODULE_ID } from "./constants.js";
 import { renderGMMarker } from "./hidden-entity-links.js";
 import { directories } from "./hidden-entity-link-models.js";
+import { presentation } from "./links.js";
 import { localRule, ruleContext, explainVisibility, resolveDocument, setting } from "./visibility.js";
 
 const prefix = MODULE_ID + ".panel.";
@@ -17,6 +18,11 @@ const icons = {
   world: "layer-group",
 };
 const icon = (name) => `<i class="fa-solid fa-${name}" aria-hidden="true"></i>`;
+const presets = {
+  secret: { icon: "lock", list: "hide", link: "mask" },
+  merchant: { icon: "link", list: "hide", link: "allow" },
+  public: { icon: "eye", list: "show", link: "allow" },
+};
 const folder = (scope) => scope?.documentName === "Folder";
 const title = (scope) => (typeof scope === "string" ? t(scope) : scope.name);
 const keyOf = (scope) => (typeof scope === "string" ? scope : scope.uuid);
@@ -34,6 +40,20 @@ function ancestors(doc) {
   const chain = [];
   for (let f = doc?.folder; f; f = f.folder) chain.unshift(f);
   return chain;
+}
+
+// Keep subfolders and their documents together, with folders first at each level.
+function directoryOrder(folders, entries) {
+  const children = new Map(folders.map((item) => [item, []]));
+  const roots = [];
+  for (const item of [...folders, ...entries]) (children.get(item.folder) ?? roots).push(item);
+  const ordered = [];
+  function visit(item) {
+    ordered.push(item);
+    children.get(item)?.forEach(visit);
+  }
+  roots.forEach(visit);
+  return ordered;
 }
 
 function read(scope) {
@@ -96,17 +116,34 @@ function choice(field, labels, value, world = false) {
     .join("")}</div>`;
 }
 
+function quickChoices(rule) {
+  return `<section class="hel-presets" role="group" aria-label="${t("presets")}">${Object.entries(presets)
+    .map(([id, preset]) => {
+      const active = rule.list === preset.list && presentation(rule.link) === presentation(preset.link);
+      const hint = id === "secret" && !setting("replace-links") ? "secretBlockHint" : id + "Hint";
+      return `<button type="button" data-preset="${id}" aria-pressed="${active}">
+        <strong>${icon(preset.icon)}${t(id)}</strong><span>${t(hint)}</span>
+      </button>`;
+    })
+    .join("")}</section>`;
+}
+
 function editor(draft, count) {
   const { scope, type, rule, enabled, filter, navigation } = draft;
   const world = scope === "world";
   const kind = world ? "world" : scope === type ? "type" : folder(scope) ? "folder" : "document";
   const path = world ? [] : [t("world"), ...(type === scope ? [] : [t(type)]), ...ancestors(scope).map(title)];
-  const mode = world ? "auto" : "inherit";
-  return `<header><small>${t(kind)}</small><h2>${escape(world ? t("defaults") : title(scope))}</h2>
-    <p>${world ? t("applies") : escape(path.join(" › "))}</p></header>
+  const mode = presentation(rule.link || (world ? "auto" : "inherit"));
+  const choices = world ? ["auto", "allow"] : ["inherit", "auto", "allow"];
+  const replace = setting("replace-links");
+  choices.push(...(replace ? ["text", "mask"] : ["block"]));
+  return `<header>
+    <div class="hel-path"><small>${t(kind)}</small>${world ? "" : `<span>${escape(path.join(" › "))}</span>`}</div>
+    <h2>${escape(world ? t("defaults") : title(scope))}</h2>
+    ${world ? `<p>${t("applies")}</p>` : ""}</header>
   ${world || (scope !== type && setting("hide-" + directories[type])) ? "" : toggle("enabled", "manage", enabled)}
   ${!world && !enabled ? `<p class="hel-warn">${t("off")}</p>` : ""}
-  ${folder(scope) ? toggle("container", "container", rule.container) : ""}
+  ${quickChoices(rule)}
   <section><strong>${icon("eye")}${t("list")}</strong>
     ${choice("list", ["inherit", "hide", "show"], rule.list, world)}
     ${
@@ -125,34 +162,43 @@ function editor(draft, count) {
     ${type === "Scene" && scope === type ? toggle("navigation", "navigation", navigation) : ""}
   </section>
   <section><strong>${icon("link")}${t("link")}</strong>
-    ${choice("link", world ? ["auto", "allow", "text", "mask"] : ["inherit", "auto", "allow", "text", "mask"], rule.link || mode)}
-    <p>${t((rule.link || mode) + "Hint")}</p>
+    ${choice("link", choices, mode)}
+    <p>${t(!replace && mode === "auto" ? "autoBlockHint" : mode + "Hint")}</p>
   </section>
-  ${folder(scope) ? toggle("deep", "deep", rule.deep !== false) + `<p>${count} ${t("affected")}</p>` : ""}
-  <section><strong>${icon("wand-magic-sparkles")}${t("presets")}</strong>
-  <div class="hel-presets">${["secret", "merchant", "public"].map((k) => `<button type="button" data-preset="${k}">${t(k)}</button>`).join("")}</div></section>
-  <button type="button" class="hel-clear" data-cmd="clear">${icon("rotate-left")}${t("clear")}</button>`;
+  ${
+    folder(scope)
+      ? `<section class="hel-folder">
+    ${toggle("deep", "deep", rule.deep !== false)}
+    ${toggle("container", "container", rule.container)}
+    ${rule.container ? `<p class="hel-warn">${t("containerHint")}</p>` : `<p>${count} ${t(count === 1 ? "affectedOne" : "affected")}</p>`}
+  </section>`
+      : ""
+  }`;
 }
 
 function sources(value) {
   if (!value) return t("offShort");
-  if (value === "world" || directories[value]) return t(value);
-  return escape(resolveDocument(value)?.name ?? "–");
+  const name = value === "world" || directories[value] ? t(value) : resolveDocument(value)?.name;
+  return `${t("source")} ${escape(name ?? "–")}`;
 }
 
-function preview(draft, user, docs, doc, users) {
-  const head = `<small>${t("preview")}</small>${select(
+function playerSummary(draft, user, docs, doc, users) {
+  const head = `<small>${t("summary")}</small>${select(
     "user",
     "player",
     users.map((u) => [u.id, u.name]),
     user?.id,
   )}
-    ${select(
-      "sample",
-      "sample",
-      docs.map((d) => [d.uuid, d.name]),
-      doc?.uuid,
-    )}`;
+    ${
+      docs.length > 1
+        ? select(
+            "sample",
+            "sample",
+            docs.map((d) => [d.uuid, d.name]),
+            doc?.uuid,
+          )
+        : ""
+    }`;
   if (!doc) return head + `<p>${t("empty")}</p>`;
   const gmRow = `<section class="hel-sample"><small>${t("gmSidebar")}</small><div class="hel-row-preview">${icon(icons[doc.documentName])}<span class="ellipsis">${escape(doc.name)}</span></div></section>`;
   if (!user) return head + gmRow + `<p>${t("empty")}</p>`;
@@ -163,20 +209,19 @@ function preview(draft, user, docs, doc, users) {
   const reason = info.tabHidden
     ? t("tabHidden")
     : info.blockedBy
-      ? t("blocked") + " " + sources(info.blockedBy)
+      ? t("blocked") + " " + escape(resolveDocument(info.blockedBy)?.name ?? "–")
       : level <= 0
         ? t("noAccess")
         : sources(info.listSource);
   const status = (symbol, label, value, muted, source) =>
     `<div class="hel-status"><span>${icon(symbol)}${t(label)}</span><b class="${muted ? "hel-warn" : "hel-ok"}">${t(value)}</b></div>${source ? `<p>${source}</p>` : ""}`;
-  const text = info.link === "mask" ? t("maskedTitle") : escape(doc.name);
+  const link = presentation(info.link);
   return (
     head +
     `<section>${status("eye", "list", hidden ? "hidden" : "visible", hidden, reason)}
-    ${status("link", "link", info.link === "allow" ? "native" : info.link, info.link !== "allow", sources(info.linkSource))}
+    ${status("link", "link", link === "allow" ? "native" : link === "block" ? "blockedLabel" : link, link !== "allow", sources(info.linkSource))}
     ${status("lock", "access", levels[level] ?? "noAccess", level <= 0)}
     </section>
-    <div class="hel-paper"><small>${t("example")}</small>${t("see")} <span class="hel-${info.link}">${text}</span></div>
     ${gmRow}
     <p class="hel-info">${icon("circle-info")}${t("readOnly")}</p>`
   );
@@ -199,8 +244,10 @@ function panel(scope) {
     const types = scope === "world" ? Object.keys(directories) : [type];
     const byName = (a, b) => a.name.localeCompare(b.name);
     const entries = types.flatMap((type) => game.collections.get(type)?.contents ?? []).sort(byName);
-    const folders = game.folders.contents.filter((f) => !f.pack && f.type === type).sort(byName);
-    targets = scope === "world" ? [] : [...folders, ...entries];
+    if (scope !== "world") {
+      const folders = game.folders.contents.filter((f) => !f.pack && f.type === type).sort(byName);
+      targets = directoryOrder(folders, entries);
+    }
     docs =
       typeof scope === "string"
         ? entries
@@ -218,17 +265,27 @@ function panel(scope) {
     const type = target.documentName ?? target;
     const rule = localRule(target);
     const marked = rule.link || rule.list || rule.container;
-    return `<button type="button" class="hel-scope" data-scope="${escape(keyOf(target))}" aria-current="${scope === target}">
-      ${icon(icons[type])}<span>${escape(title(target))}</span>${marked ? `<b aria-label="${t("local")}">•</b>` : ""}</button>`;
+    const isType = typeof target === "string" && target !== "world";
+    const label = isType && scope !== "world" ? t("typeDefaults") : title(target);
+    const enabled = isType && scope === "world" ? setting("hide-" + directories[type]) : null;
+    const parents = typeof target === "string" ? [] : ancestors(target);
+    const path = parents.length ? `title="${escape([...parents.map(title), label].join(" › "))}"` : "";
+    return `<button type="button" class="hel-scope" data-scope="${escape(keyOf(target))}" aria-current="${scope === target}"
+      ${path} style="--hel-depth:${search ? 0 : parents.length}">
+      ${icon(icons[type])}<span>${escape(label)}</span>${marked ? `<b aria-label="${t("local")}">•</b>` : ""}
+      ${enabled == null ? "" : `<span class="hel-state ${enabled ? "hel-ok" : ""}">${t(enabled ? "on" : "inactive")}</span>`}</button>`;
   }
   function results() {
     const list = root.querySelector(".hel-results");
     if (!list) return;
     const query = search.toLocaleLowerCase();
     const picked = query ? targets.filter((d) => d.name.toLocaleLowerCase().includes(query)) : targets;
-    const path = typeof scope === "string" ? [] : [...ancestors(scope), scope];
-    const visible = query ? picked : [...new Set([...path, ...picked.slice(0, 40)])];
-    list.innerHTML = visible.slice(0, 40).map(navButton).join("") + (picked.length > 40 ? `<p>${t("refine")}</p>` : "");
+    const first = picked.slice(0, 40);
+    const pin = !query && typeof scope !== "string" && !first.includes(scope);
+    const visible = pin ? [...new Set([...ancestors(scope), scope, ...first])].slice(0, 40) : first;
+    list.innerHTML =
+      visible.map(navButton).join("") +
+      (picked.length > 40 ? `<p>${t("refine")}</p>` : query && !picked.length ? `<p>${t("noResults")}</p>` : "");
   }
   function draw(saved = false) {
     const { type } = draft;
@@ -257,9 +314,10 @@ function panel(scope) {
         <p class="hel-legend">● &nbsp;${t("local")}</p>
       </nav>
       <main class="hel-editor">${editor(draft, subset.length)}</main>
-      <aside>${preview(draft, user, subset, target, users)}</aside>
+      <aside>${playerSummary(draft, user, subset, target, users)}</aside>
       </div>
-      <footer><span role="status">${dirty ? t("unsaved") : saved ? t("saved") : ""}</span>
+      <footer><button type="button" class="hel-clear" data-cmd="clear">${icon("rotate-left")}${t("clear")}</button>
+      <span role="status">${dirty ? t("unsaved") : saved ? t("saved") : ""}</span>
       <button type="button" data-cmd="cancel" ${dirty ? "" : "disabled"}>${t("discard")}</button>
       <button type="button" data-cmd="save" ${dirty ? "" : "disabled"}>${icon("check")}${t("save")}</button></footer>`;
     if (target)
@@ -273,7 +331,10 @@ function panel(scope) {
     results();
     root.querySelector(".hel-editor").scrollTop = mid;
     const list = root.querySelector(".hel-results");
-    if (list) list.scrollTop = left;
+    if (list) {
+      list.scrollTop = left;
+      if (!focus) list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    }
     if (focus) {
       const attr = ["name", "data-choice", "data-preset", "data-cmd"].find((a) => focus.hasAttribute(a));
       const field = focus.dataset.field ? `[data-field="${focus.dataset.field}"]` : "";
@@ -340,10 +401,11 @@ function panel(scope) {
       if (scope === draft.type) draft.filter = 0;
     }
     if (preset) {
-      draft.rule.list = preset === "public" ? "show" : "hide";
-      draft.rule.link = preset === "secret" ? "mask" : "allow";
+      draft.rule.list = presets[preset].list;
+      draft.rule.link = presets[preset].link;
     }
-    if (field) draft.rule[field] = choice === "inherit" ? undefined : choice;
+    // Keep existing world and flag values compatible when switching presentation modes.
+    if (field) draft.rule[field] = choice === "inherit" ? undefined : choice === "block" ? "mask" : choice;
     dirty = true;
     draw();
   });
@@ -360,7 +422,7 @@ export function registerPanel() {
     static DEFAULT_OPTIONS = {
       id: MODULE_ID + "-visibility-{id}",
       classes: ["hel-window"],
-      position: { width: 1020, height: "auto" },
+      position: { width: 920, height: "auto" },
       window: { title: prefix + "title", icon: "fa-solid fa-eye" },
     };
     scope = "world";

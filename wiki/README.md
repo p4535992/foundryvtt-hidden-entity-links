@@ -6,7 +6,7 @@ Start with [installation and your first hidden actor](../README.md#installation)
 | --------------------------------- | ----------------------------------------------------------------------------------- |
 | [Configuration](configuration.md) | Document and folder actions, permission examples, scenes, links and sidebar options |
 | [Screenshots](screenshots.md)     | The actual GM sidebar, rules, exceptions and the player journal                     |
-| [Video tutorials](tutorials.md)   | Five WebM recordings and looping GIFs with Italian and English instructions         |
+| [Video tutorials](tutorials.md)   | Five English tutorials with GIFs and the original bilingual recordings              |
 | [Module API](api/api.md)          | Checking visibility from a macro and using the rendering helpers                    |
 | [Development](development.md)     | Local setup, build commands, file layout and template updates                       |
 | [Verification](verification.md)   | Automated checks and a GM and player walkthrough                                    |

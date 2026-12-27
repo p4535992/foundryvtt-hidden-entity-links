@@ -1,4 +1,5 @@
 import { MODULE_ID } from "./constants.js";
+import { directories } from "./hidden-entity-link-models.js";
 import { explainVisibility, resolveDocument, rootDocument, ruleContext, setting } from "./visibility.js";
 
 const linkSelector = "a.content-link, a[data-link][data-uuid]";
@@ -11,7 +12,8 @@ function linkPolicy(target, contexts) {
   return explainVisibility(target, game.user, contexts.get(type)).link;
 }
 
-function modeFor(link, contexts) {
+/** Evaluate an enriched link for the current player. */
+export function modeFor(link, contexts) {
   const { uuid, pack } = link.dataset;
   if (pack || uuid?.startsWith("Compendium.")) {
     if (!setting("disguise-unreachable-links")) return "allow";
@@ -23,6 +25,11 @@ function modeFor(link, contexts) {
   const doc = resolveDocument(uuid);
   if (doc) return linkPolicy(doc, contexts);
   return setting("disguise-unreachable-links") && (uuid || link.classList.contains("broken")) ? "text" : "allow";
+}
+
+/** Default to preserving the anchor and its label, including markup added by other modules. */
+export function presentation(mode) {
+  return (mode === "mask" || mode === "text") && !setting("replace-links") ? "block" : mode;
 }
 
 // Keep the original anchor off the DOM. No UUID, tooltip, drag data or label on a masked span.
@@ -51,7 +58,7 @@ function update(node, cache, contexts) {
 
 /** Re-evaluate only enriched anchors and previously substituted labels. */
 export function renderLinks(root, changed) {
-  if (game.user.isGM) return;
+  if (game.user.isGM || !setting("replace-links")) return;
   const cache = new Map(),
     contexts = new Map();
   for (const node of root.querySelectorAll(selector)) {
@@ -67,7 +74,7 @@ let scheduled = false;
 let pending = new Set();
 /** Coalesce changes on open sheets and chat into a single pass per frame. */
 export function refreshLinks(uuid) {
-  if (!globalThis.document || game.user.isGM) return;
+  if (!globalThis.document || game.user.isGM || !setting("replace-links")) return;
   if (uuid) pending?.add(uuid);
   else pending = null;
   if (scheduled) return;
@@ -85,17 +92,63 @@ function guard(event) {
   if (!link || game.user.isGM || modeFor(link, new Map()) === "allow") return;
   event.preventDefault();
   event.stopImmediatePropagation();
+  if (event.type === "click") blockedNotice();
 }
 
-/** Cover dynamically inserted content, including chat, roll results and custom sheets. */
+function blockedNotice() {
+  ui.notifications?.warn(game.i18n.localize(MODULE_ID + ".panel.blockedNotice"));
+}
+
+// Foundry 14's private TextEditor click listener delegates to this document method.
+// Other modules and detached windows can also call it without a click in the main DOM.
+function onDocumentLink(wrapped, ...args) {
+  if (game.user.isGM || this.pack || linkPolicy(this, new Map()) === "allow") return wrapped(...args);
+  blockedNotice();
+  return false;
+}
+
+function registerWrappers() {
+  const lib = globalThis.libWrapper;
+  if (!lib?.register || !game.modules.get("lib-wrapper")?.active) return;
+  for (const type of [...Object.keys(directories), "JournalEntryPage"]) {
+    if (!globalThis.CONFIG?.[type]?.documentClass?.prototype?._onClickDocumentLink) continue;
+    const path = `CONFIG.${type}.documentClass.prototype._onClickDocumentLink`;
+    try {
+      lib.register(MODULE_ID, path, onDocumentLink, "MIXED");
+    } catch (error) {
+      console.warn(MODULE_ID, path, error);
+    }
+  }
+}
+
+/** Check activation at the time of use, without requiring a render pass or a particular sheet. */
 export function watchLinks() {
   if (!globalThis.document || game.user.isGM) return;
+  registerWrappers();
   for (const type of ["click", "auxclick", "dragstart", "contextmenu"]) document.addEventListener(type, guard, true);
   Hooks.on("activateNote", (note) => {
     const target = note.document?.page ?? note.document?.entry;
     if (target && !game.user.isGM && linkPolicy(target, new Map()) !== "allow") return false;
   });
-  const observer = new MutationObserver((records) => {
+  updatePresentation();
+}
+
+let observer;
+/** Only opt-in title replacement needs to observe the DOM. Restore the exact anchors when disabled. */
+export function updatePresentation() {
+  if (!globalThis.document || game.user.isGM) return;
+  if (!setting("replace-links")) {
+    if (!observer) return;
+    observer.disconnect();
+    observer = undefined;
+    for (const node of document.querySelectorAll("span.hel-inert")) {
+      const link = originals.get(node);
+      if (link) node.replaceWith(link);
+    }
+    return;
+  }
+  if (observer) return;
+  observer = new MutationObserver((records) => {
     const cache = new Map(),
       contexts = new Map();
     for (const record of records) {

@@ -41,6 +41,7 @@ export function registerSettings(refresh) {
   register("no-background-only-symbol");
   register("add-css-unhideshow");
   register("disable-voices");
+  register("replace-links");
   register("disguise-unreachable-links");
   register("level-permission-disguise-unreachable-links", {
     ...permission,

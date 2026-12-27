@@ -10,7 +10,7 @@ import {
   renderUserConfig,
   updateDirectoryRows,
 } from "./scripts/hidden-entity-links.js";
-import { watchLinks, refreshLinks } from "./scripts/links.js";
+import { watchLinks, refreshLinks, updatePresentation } from "./scripts/links.js";
 import { registerSettings } from "./scripts/settings.js";
 import { setting } from "./scripts/visibility.js";
 
@@ -58,6 +58,7 @@ function refreshPlaylists() {
 
 function refreshSetting(key) {
   if (!game.ready) return;
+  if (key === "replace-links") updatePresentation();
   if (
     key === "rules" ||
     key.includes("disguise-unreachable-links") ||
@@ -68,7 +69,8 @@ function refreshSetting(key) {
   if (key === "hide-soundtracks") return refreshPlaylists();
   if (key.startsWith("hide") && sidebarTabs.includes(key.slice(4))) return refresh(ui.sidebar, renderSidebar);
   if (key.includes("scenes-nav")) return refresh(ui.nav, renderNavigation);
-  const markerChange = game.user.isGM && (key === "no-background-only-symbol" || key === "add-css-unhideshow");
+  const markerChange =
+    game.user.isGM && ["no-background-only-symbol", "add-css-unhideshow", "replace-links"].includes(key);
   for (const [type, group] of Object.entries(directories)) {
     if (
       (key === "rules" && setting("hide-" + group)) ||
