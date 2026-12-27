@@ -3,11 +3,11 @@
     "panel": {
       "title": "Visibilità e collegamenti",
       "open": "Configura visibilità",
-      "hint": "Imposta regole ed eccezioni e verifica il risultato per un giocatore. I permessi di Foundry restano invariati.",
+      "hint": "Configura regole, sostituzione dei link, indicatori del GM e filtri delle scene. I permessi di Foundry restano invariati.",
       "scope": "Ambito della regola",
       "world": "Modulo",
       "defaults": "Regole predefinite",
-      "applies": "Scegli un tipo per attivare le regole. Solo i tipi attivi usano queste impostazioni.",
+      "applies": "Queste regole valgono per i tipi attivi.",
       "Actor": "Attori",
       "Item": "Oggetti",
       "JournalEntry": "Diari",
@@ -41,7 +41,7 @@
       "text": "Solo testo",
       "mask": "Oscura",
       "inheritHint": "Usa la regola più vicina tra cartella, tipo e modulo.",
-      "autoHint": "Oscura i link alle voci nascoste. Gli altri seguono l’accesso Foundry.",
+      "autoHint": "Oscura le voci nascoste. Gli altri link seguono i permessi.",
       "allowHint": "Mantieni attivo il link anche per una voce nascosta, se Foundry lo consente.",
       "textHint": "Mantiene il titolo e impedisce l’apertura dal link.",
       "maskHint": "Oscura il titolo e impedisce l’apertura dal link.",
@@ -93,12 +93,13 @@
       "secretBlockHint": "Nascondi e blocca",
       "blockHint": "Mantiene il titolo e lo stile del link e ne blocca l’apertura.",
       "autoBlockHint": "Blocca i link alle voci nascoste. Titoli e stili restano invariati.",
-      "summary": "Regole per giocatore"
+      "summary": "Regole per giocatore",
+      "belowMinimum": "Accesso inferiore al minimo richiesto"
     },
     "setting": {
       "rules": {
         "name": "Visibilità e collegamenti",
-        "hint": "Imposta regole ed eccezioni e verifica il risultato per un giocatore. I permessi di Foundry restano invariati."
+        "hint": "Configura regole, sostituzione dei link, indicatori del GM e filtri delle scene. I permessi di Foundry restano invariati."
       },
       "hide-actors": {
         "name": "Gestisci · Attori",
@@ -149,11 +150,11 @@
         "hint": "Applica anche qui le regole delle scene. La configurazione della scena resta invariata."
       },
       "level-permission-scenes-nav": {
-        "name": "Filtra le scene nella barra per permesso",
+        "name": "Nascondi nella barra per",
         "hint": "Nascondi le scene nella barra per i giocatori compresi nel filtro."
       },
       "level-permission-scenes-nav-name": {
-        "name": "Usa il nome di navigazione per permesso",
+        "name": "Usa il nome di navigazione per",
         "hint": "Senza filtro tutti i giocatori vedono il nome di navigazione. Con un filtro, gli altri vedono il nome reale."
       },
       "no-background-only-symbol": {
@@ -162,15 +163,15 @@
       },
       "disguise-unreachable-links": {
         "name": "Blocca i link inaccessibili",
-        "hint": "Blocca i link con accesso insufficiente, anche negli elenchi non gestiti."
+        "hint": "Applica il permesso minimo anche ai tipi disattivati. I permessi nativi restano invariati."
       },
       "level-permission-disguise-unreachable-links": {
         "name": "Permesso minimo per i link",
         "hint": "Richiedi almeno questo livello per un link attivo. Il valore predefinito è Limitato."
       },
       "add-css-unhideshow": {
-        "name": "Indica le voci senza eccezioni",
-        "hint": "Evidenzia anche le voci che ereditano le regole."
+        "name": "Indica le regole ereditate",
+        "hint": "Mostra un indicatore anche per le voci che ereditano le regole."
       },
       "disable-voices": {
         "name": "Disattiva i comandi di visibilità",

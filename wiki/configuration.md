@@ -30,7 +30,14 @@ Set the directory and link choices independently. Each choice uses the nearest e
 
 By default players still see the original title, icons, tooltips and styles. The module checks the action when the player uses a link and leaves its HTML intact. Use a neutral label when a title could reveal a spoiler. The yellow lock in the GM sidebar indicates a blocked link.
 
-To conceal titles, a GM can enable **Configure Settings → Hidden Entity Links → Replace blocked links**. This optional mode substitutes an inert label on the player's screen. **Text only** preserves the title, while **Mask** shows a neutral label. Existing rules use these choices again when this option is enabled. Turning it off restores the original anchors. Other modules that decorate links work best with replacement off.
+Open **Edit visibility → Module** to adjust link handling across the world. The editor uses the same saved settings as previous versions. Changes take effect for players when you choose **Save rules**. **Discard** cancels the draft. **Clear local rules** clears the directory and link choices and leaves the world switches in place.
+
+- **Replace blocked links** makes **Text only** and **Mask** available immediately in the editor. **Text only** keeps the original title as plain text. **Mask** shows a neutral label. Switching replacement off restores the original links and their styling, with activation still subject to the rules.
+- **Block inaccessible links** applies the access threshold even to types whose directory rules are off. Choose **Limited**, **Observer** or **Owner** under **Minimum ownership for links**. The default is **Limited**. The editor shows the player's actual access separately. The threshold never changes ownership.
+
+To reproduce the old inaccessible-link behavior, enable both switches and keep **Auto**. A link blocked by the access threshold becomes plain text. A **Secret** rule still masks its title. Selecting **Text only** explicitly blocks the link even for players who meet the threshold.
+
+[See the link settings in English](images/v14/link-options.png) · [Italiano](images/v14/link-options_it.png)
 
 The main window checks clicks and drag actions before they reach the standard Foundry handler. If **libWrapper** is active, the module also checks calls to `_onClickDocumentLink` on managed document classes and journal pages. The **activateNote** hook checks map notes. Custom handlers that open a sheet directly can bypass these checks.
 
@@ -52,7 +59,7 @@ Check **GM sidebar** in the right column of the editor. It previews the draft, w
 | Blue check                                               | An explicit **Show** choice. Foundry still controls access.                                                           |
 | Purple broken link, letter or crossed eye                | A link is blocked. Replacement mode distinguishes **Text only** from **Mask**. Check directory visibility separately. |
 
-The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player rules**. **Compact markers** keeps an icon and a colored edge, with no background pattern or label.
+The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player rules**. In **Module → GM sidebar**, enable **Compact markers** to keep just an icon and a colored edge. **Mark inherited rules** adds an indicator to entries that follow inherited defaults.
 
 [![Apply a folder rule, then make an exception](images/v14/folder-rules.gif)](videos/v14/folder-rules.webm)
 
@@ -86,13 +93,16 @@ For a merchant, choose **ONLY LIMITED** if you want to hide just that ownership 
 
 Enable the **Scenes** document type in the editor to use **Hide entity** and **Show entity** in the Scenes directory. Enable **Apply visibility to scene navigation** to apply those overrides to the navigation bar too. The GM keeps the scene controls. Players see only the entries their Foundry permissions and the module rules allow.
 
-**Hide scenes in navigation by ownership** filters other navigation entries. **Use navigation names by ownership** selects who sees the alternate name. Leave this filter unset to preserve the normal player label. Outside the selected levels, players see the real scene name. Use safe names if the title might reveal a spoiler.
+In **Scenes → Type defaults**, **Hide in navigation for** filters navigation entries by ownership. **Use navigation name for** selects who sees the alternate name. Leave this filter unset to preserve the normal player label. Outside the selected levels, players see the real scene name. Use safe names if the title might reveal a spoiler.
+
+[See the scene filters in English](images/v14/scene-filters.png) · [Italiano](images/v14/scene-filters_it.png)
 
 Version 14 changes only the display. Earlier versions could disable navigation or set default ownership to **None**. The module cannot infer the former values. Review each affected scene before inviting players.
 
 ## Links, tabs and soundtracks
 
-- **Block inaccessible links** also filters links outside managed directories. The default minimum is **Limited**. Raise **Minimum ownership for links** to restrict activation further. Enable **Replace blocked links** to use **Mask** for sensitive titles.
+Manage links in [the visibility editor](#links-and-player-access). The following settings remain under **Configure Settings → Hidden Entity Links**.
+
 - Use the **Hide … tab** switches to hide [sidebar tabs](images/sidebar-tabs.jpg) for players. Keep Settings available for client preferences. When a tab disappears, the module selects another available tab.
 - **Hide soundtrack details** hides [track names and playback controls](images/hidden-soundtrack.png) while leaving global volume controls available.
 - **Character selection folder** limits the choices in user configuration. The current character stays selected. Choose **All actor folders** to remove the folder restriction.

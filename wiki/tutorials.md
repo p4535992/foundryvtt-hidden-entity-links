@@ -2,7 +2,7 @@
 
 These tutorials show the GM and player views in Foundry 14.371 with D&D 5e 6.1.2. The GIFs below use English captions. Select a GIF to open the full-size WebM with playback controls.
 
-The five original recordings with Italian and English captions are available in the last column. Their filenames end in `_it`. These earlier videos show title replacement. Enable **Replace blocked links** to use that behavior.
+The five original recordings with Italian and English captions are available in the last column. Their filenames end in `_it`. These earlier videos show title replacement. Enable **Replace blocked links** in [Edit visibility → Module](configuration.md#links-and-player-access) to use that behavior.
 
 | Tutorial                    | English                                                                           | Italiano + English                                                                      |
 | --------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ The five original recordings with Italian and English captions are available in 
 
 ## 1. Enable journal rules
 
-In **Configure Settings → Hidden Entity Links → Edit visibility**, choose **Auto** at the module level and save. Select **Journals**, enable its rules and save again. **Inherit** now uses the world default.
+In **Configure Settings → Hidden Entity Links → Edit visibility**, try **Replace blocked links** and **Text only**. Turn on **Block inaccessible links** and choose **Observer** as the minimum level. **Discard** cancels this trial. Now choose **Auto** at the module level and save. Select **Journals**, enable its rules and save again. **Inherit** now uses the world default.
 
 [![Set world defaults and enable journal rules](images/v14/world-defaults.gif)](videos/v14/world-defaults.webm)
 

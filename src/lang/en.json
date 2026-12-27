@@ -50,11 +50,11 @@
         "hint": "Apply scene overrides to the navigation bar. This preserves scene ownership and navigation settings."
       },
       "level-permission-scenes-nav": {
-        "name": "Hide scenes in navigation by ownership",
+        "name": "Hide in navigation for",
         "hint": "Hide navigation entries for players matching this filter."
       },
       "level-permission-scenes-nav-name": {
-        "name": "Use navigation names by ownership",
+        "name": "Use navigation name for",
         "hint": "Leave unset to use the navigation name for all players. With a filter, other players see the real scene name."
       },
       "no-background-only-symbol": {
@@ -63,15 +63,15 @@
       },
       "disguise-unreachable-links": {
         "name": "Block inaccessible links",
-        "hint": "Block links with insufficient ownership, including in unmanaged directories."
+        "hint": "Apply the minimum access level even to disabled types. Foundry permissions stay unchanged."
       },
       "level-permission-disguise-unreachable-links": {
         "name": "Minimum ownership for links",
         "hint": "Require at least this level for a link. The default is Limited."
       },
       "add-css-unhideshow": {
-        "name": "Mark entries without overrides",
-        "hint": "Show a marker on entries that follow the ownership filter."
+        "name": "Mark inherited rules",
+        "hint": "Show a marker on entries that inherit their rules."
       },
       "level-permission": {
         "empty": "No filter",
@@ -159,7 +159,7 @@
       },
       "rules": {
         "name": "Visibility and links",
-        "hint": "Set defaults and exceptions and check the rules for a player. Foundry permissions stay unchanged."
+        "hint": "Set rules, link replacement, GM markers and scene filters. Foundry permissions stay unchanged."
       },
       "replace-links": {
         "name": "Replace blocked links",
@@ -187,11 +187,11 @@
     "panel": {
       "title": "Visibility and links",
       "open": "Edit visibility",
-      "hint": "Set defaults and exceptions and check the rules for a player. Foundry permissions stay unchanged.",
+      "hint": "Set rules, link replacement, GM markers and scene filters. Foundry permissions stay unchanged.",
       "scope": "Rule scope",
       "world": "Module",
       "defaults": "World defaults",
-      "applies": "Select a type to enable its rules. Only types marked On use these defaults.",
+      "applies": "These rules apply to enabled types.",
       "Actor": "Actors",
       "Item": "Items",
       "JournalEntry": "Journals",
@@ -225,7 +225,7 @@
       "text": "Text only",
       "mask": "Mask",
       "inheritHint": "Use the nearest link rule from the folder, type or module.",
-      "autoHint": "Mask links to hidden entries. Other links follow Foundry access.",
+      "autoHint": "Mask links to hidden entries. Check access for other links.",
       "allowHint": "Keep a usable link even for a hidden entry, subject to Foundry access.",
       "textHint": "Keep the original label and prevent opening via this link.",
       "maskHint": "Replace the title with a neutral label and prevent opening via this link.",
@@ -277,7 +277,8 @@
       "secretBlockHint": "Hide & block",
       "blockHint": "Keep the original title and appearance. Prevent opening this link.",
       "autoBlockHint": "Block links to hidden entries. Titles and styles stay unchanged.",
-      "summary": "Player rules"
+      "summary": "Player rules",
+      "belowMinimum": "Below the required access level"
     }
   }
 }

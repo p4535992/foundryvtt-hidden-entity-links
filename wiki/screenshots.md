@@ -16,6 +16,12 @@ Open **Configure Settings → Hidden Entity Links → Edit visibility**. Choose 
 
 ![World defaults and player rules](images/v14/module-defaults.png)
 
+Under **Module**, turn on **Replace blocked links** to see **Text only** and **Mask**. Here the player is an Observer and the minimum is Owner. The link becomes plain text when the GM saves. The player retains Observer access.
+
+![Draft link settings and the player's native access](images/v14/link-options.png)
+
+[See the Italian panel with Solo testo selected](images/v14/link-options_it.png).
+
 ## 2. Enable journals
 
 Select **Journals**, enable its rules and save. The directory and link settings inherit independently. The Module screen now shows **On** beside Journals.
@@ -41,5 +47,13 @@ The GM makes **Harbour Map** visible. The map link works, while links to **The S
 Changing just the ledger's link choice to **Active** lets the player open it while the directory row remains hidden. **Inherit** restores the folder policy.
 
 ![Document exception for the direct link](images/v14/document-exception.png)
+
+## Scene navigation filters
+
+**Scenes → Type defaults** contains both navigation filters. Select who should lose the navigation entry and who should see the alternative name.
+
+![Scene visibility and navigation names](images/v14/scene-filters.png)
+
+[See the Italian scene settings](images/v14/scene-filters_it.png).
 
 See [configuration](configuration.md) for rule precedence, native access and other entry points.

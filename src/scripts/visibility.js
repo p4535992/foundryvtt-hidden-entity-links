@@ -1,9 +1,9 @@
 import { MODULE_ID } from "./constants.js";
 import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
 
-/** Read the module's current setting, including changes from another client. */
-export function setting(key) {
-  return game.settings.get(MODULE_ID, key);
+/** Only the GM editor supplies pending changes. Live views always use saved settings. */
+export function setting(key, changes) {
+  return changes?.[key] ?? game.settings.get(MODULE_ID, key);
 }
 
 /** Match a directory filter using Foundry's effective permissions, including individual grants. */
@@ -89,7 +89,7 @@ export function ruleContext(type, draft) {
     inherit,
     filter,
     draft,
-    replaceLinks: setting("replace-links"),
+    replaceLinks: setting("replace-links", draft?.options),
     tab: setting("hide" + (tabs[type] ?? group)),
   };
 }
@@ -152,8 +152,13 @@ export function rootDocument(doc) {
   return doc;
 }
 
-/** Use the exact same visibility and link decision for a preview, a rendered link and a click. */
-export function explainVisibility(target, user, context = ruleContext(rootDocument(target)?.documentName)) {
+/** A world-wide minimum can also apply to types with no directory context. */
+export function explainVisibility(
+  target,
+  user,
+  context = ruleContext(rootDocument(target)?.documentName),
+  options = context?.draft?.options,
+) {
   const doc = rootDocument(target);
   const managed = !!context && !user.isGM && !doc.pack;
   const inherited = managed ? context.inherit(doc.folder) : null;
@@ -161,8 +166,8 @@ export function explainVisibility(target, user, context = ruleContext(rootDocume
   const hidden = managed && hiddenByRule(doc, user, context);
   const blocker = inherited?.blocker;
   const policy = local.link || inherited?.link || "auto";
-  const disguise = !user.isGM && setting("disguise-unreachable-links");
-  const minimum = disguise ? Math.max(1, setting("level-permission-disguise-unreachable-links") - 1) : 1;
+  const disguise = !user.isGM && setting("disguise-unreachable-links", options);
+  const minimum = disguise ? Math.max(1, setting("level-permission-disguise-unreachable-links", options) - 1) : 1;
   let link = "allow";
   if (policy === "mask" || (policy === "auto" && (hidden || blocker))) link = "mask";
   else if (policy === "text" || ((managed || disguise) && !target.testUserPermission?.(user, minimum))) link = "text";

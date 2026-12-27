@@ -28,8 +28,8 @@ export function modeFor(link, contexts) {
 }
 
 /** Default to preserving the anchor and its label, including markup added by other modules. */
-export function presentation(mode) {
-  return (mode === "mask" || mode === "text") && !setting("replace-links") ? "block" : mode;
+export function presentation(mode, replace = setting("replace-links")) {
+  return (mode === "mask" || mode === "text") && !replace ? "block" : mode;
 }
 
 // Keep the original anchor off the DOM. No UUID, tooltip, drag data or label on a masked span.

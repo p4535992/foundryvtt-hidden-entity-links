@@ -6,6 +6,7 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Histori
 
 ### Changed
 
+- The visibility editor now groups link replacement, minimum access and GM markers under Module. Both scene navigation filters are under Scenes. Saved world settings carry over.
 - Blocked links keep the original markup and title by default. Enable **Replace blocked links** to use the previous masking and plain text options. Optional libWrapper integration checks direct document link activations.
 - The visibility editor puts Secret, Link only and Visible first, groups entries by folder and shows which document types are enabled.
 - Tutorial videos and GIFs now use English captions by default. The original bilingual recordings remain available with the `_it` suffix.

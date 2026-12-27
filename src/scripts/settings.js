@@ -35,16 +35,17 @@ export function registerSettings(refresh) {
     if (group !== "scenes") register("level-permission-" + group, { ...permission, config: false });
   }
   register("hide-scenes-nav", { config: false });
-  register("level-permission-scenes-nav", permission);
-  register("level-permission-scenes-nav-name", permission);
+  register("level-permission-scenes-nav", { ...permission, config: false });
+  register("level-permission-scenes-nav-name", { ...permission, config: false });
   register("specificFolderActorsOnPlayerList", { type: String, choices: actorFolders, default: "" });
-  register("no-background-only-symbol");
-  register("add-css-unhideshow");
+  register("no-background-only-symbol", { config: false });
+  register("add-css-unhideshow", { config: false });
   register("disable-voices");
-  register("replace-links");
-  register("disguise-unreachable-links");
+  register("replace-links", { config: false });
+  register("disguise-unreachable-links", { config: false });
   register("level-permission-disguise-unreachable-links", {
     ...permission,
+    config: false,
     choices: Object.fromEntries(Object.entries(choices).slice(0, 5)),
   });
   register("hide-soundtracks");

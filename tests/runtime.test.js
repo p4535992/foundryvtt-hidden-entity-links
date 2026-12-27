@@ -34,6 +34,7 @@ test("the production bundle registers the Foundry 14 visibility rules and native
   const hooks = new Map();
   const settings = new Map();
   const onChange = new Map();
+  const registered = new Map();
   const frames = [];
   const entry = {};
   const player = { id: "player", isGM: false };
@@ -75,6 +76,7 @@ test("the production bundle registers the Foundry 14 visibility rules and native
         localize(options.name);
         localize(options.hint);
         settings.set(key, options.default);
+        registered.set(key, options);
         onChange.set(key, options.onChange);
       },
       get(id, key) {
@@ -108,6 +110,22 @@ test("the production bundle registers the Foundry 14 visibility rules and native
   await import(pathToFileURL(path.join(dir, manifest.esmodules[0])).href);
   hooks.get("init")();
   hooks.get("ready")();
+  await t.test("the editor reuses the saved world options without duplicate settings controls", () => {
+    for (const key of [
+      "replace-links",
+      "disguise-unreachable-links",
+      "level-permission-disguise-unreachable-links",
+      "no-background-only-symbol",
+      "add-css-unhideshow",
+      "level-permission-scenes-nav",
+      "level-permission-scenes-nav-name",
+    ]) {
+      const option = registered.get(key);
+      assert.equal(option.scope, "world", key);
+      assert.equal(option.config, false, key);
+      assert.equal(option.default, key.startsWith("level-permission-") ? 0 : false, key);
+    }
+  });
   const menu = [];
   const app = { documentName: "Actor", collection: game.collections.get("Actor") };
   hooks.get("getActorContextOptions")(app, menu);
@@ -412,6 +430,35 @@ test("player rules check page permissions and unsaved overrides without switchin
   assert.equal(modeFor({ dataset: { pack: "test.pack" } }, new Map()), "text");
   assert.equal(globalThis.game.user, gm);
   assert.deepEqual(settings.rules, {});
+});
+
+test("draft link thresholds work for managed and unmanaged journals without changing native access", (t) => {
+  const settings = { rules: {}, "hide-journals": true, "replace-links": false, "disguise-unreachable-links": false };
+  globalThis.game = { settings: { get: (_, key) => settings[key] } };
+  t.after(() => {
+    delete globalThis.game;
+  });
+  const player = { isGM: false };
+  const journal = Object.freeze({
+    documentName: "JournalEntry",
+    getFlag: () => undefined,
+    testUserPermission: (user, level) => user === player && level <= 2,
+  });
+  const options = {
+    "replace-links": true,
+    "disguise-unreachable-links": true,
+    "level-permission-disguise-unreachable-links": 4,
+  };
+  const draft = { scope: "world", rule: {}, options };
+  const context = ruleContext("JournalEntry", draft);
+  assert.equal(context.replaceLinks, true);
+  assert.equal(explainVisibility(journal, player, context).link, "text");
+  assert.equal(explainVisibility(journal, player, null, options).link, "text");
+  assert.equal(explainVisibility(journal, player).link, "allow");
+  assert.equal(ruleContext("JournalEntry").replaceLinks, false);
+  options["level-permission-disguise-unreachable-links"] = 3;
+  assert.equal(explainVisibility(journal, player, context).link, "allow");
+  assert.equal(journal.testUserPermission(player, 2), true);
 });
 
 test("scene navigation respects its own switches and leaves scene data untouched", (t) => {

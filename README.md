@@ -51,6 +51,8 @@ Back up the world before upgrading. Existing Hide and Show overrides carry over.
 > [!IMPORTANT]
 > Use Foundry ownership to protect private content. This module never changes permissions. Other routes, including macros and tokens, remain available to authorized users. Disable the module and reload to restore native visibility and links.
 
+To show inaccessible links as plain text, open **Edit visibility → Module**, enable **Block inaccessible links** and **Replace blocked links**, then save. See [link options](wiki/configuration.md#links-and-player-access) for the difference between **Text only** and **Mask**.
+
 See the [settings and permission examples](wiki/configuration.md) or [browse the guides](wiki/README.md).
 
 ## Issues

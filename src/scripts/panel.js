@@ -1,11 +1,12 @@
 import { MODULE_ID } from "./constants.js";
 import { renderGMMarker } from "./hidden-entity-links.js";
-import { directories } from "./hidden-entity-link-models.js";
+import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
 import { presentation } from "./links.js";
 import { localRule, ruleContext, explainVisibility, resolveDocument, setting } from "./visibility.js";
 
 const prefix = MODULE_ID + ".panel.";
 const t = (key) => game.i18n.localize(prefix + key);
+const optionText = (key, part) => game.i18n.localize(MODULE_ID + ".setting." + key + "." + part);
 const escape = (value) => foundry.utils.escapeHTML(String(value));
 const icons = {
   Actor: "user",
@@ -23,6 +24,16 @@ const presets = {
   merchant: { icon: "link", list: "hide", link: "allow" },
   public: { icon: "eye", list: "show", link: "allow" },
 };
+const optionKeys = {
+  world: [
+    "replace-links",
+    "disguise-unreachable-links",
+    "level-permission-disguise-unreachable-links",
+    "no-background-only-symbol",
+    "add-css-unhideshow",
+  ],
+  Scene: ["level-permission-scenes-nav", "level-permission-scenes-nav-name"],
+};
 const folder = (scope) => scope?.documentName === "Folder";
 const title = (scope) => (typeof scope === "string" ? t(scope) : scope.name);
 const keyOf = (scope) => (typeof scope === "string" ? scope : scope.uuid);
@@ -35,6 +46,33 @@ const toggle = (field, label, value) =>
   `<label class="hel-toggle"><input type="checkbox" name="${field}" ${value ? "checked" : ""}> ${t(label)}</label>`;
 const select = (field, label, pairs, value) =>
   `<label class="hel-select">${t(label)}<select name="${field}">${options(pairs, value)}</select></label>`;
+const filters = () =>
+  ["none", "upNone", "upLimited", "upObserver", "upOwner", "onlyLimited", "onlyObserver"].map((key, i) => [i, t(key)]);
+
+function optionToggle(key, changes) {
+  return `<label class="hel-toggle" title="${escape(optionText(key, "hint"))}"><input type="checkbox" name="${key}" ${setting(key, changes) ? "checked" : ""}> ${optionText(key, "name")}</label>`;
+}
+
+function optionSelect(key, pairs, value, disabled = false) {
+  return `<label class="hel-select hel-option" title="${escape(optionText(key, "hint"))}">${optionText(key, "name")}
+    <select name="${key}" ${disabled ? "disabled" : ""}>${options(pairs, value)}</select></label>`;
+}
+
+function linkOptions(changes) {
+  const key = "level-permission-disguise-unreachable-links";
+  // Legacy values 0 and 1 already mean Limited here. Leave the stored value alone until edited.
+  const minimum = Math.max(Filter.LIMITED, setting(key, changes));
+  const levels = [
+    [Filter.LIMITED, t("limited")],
+    [Filter.OBSERVER, t("observer")],
+    [Filter.OWNER, t("owner")],
+  ];
+  return `<section class="hel-options">
+    ${optionToggle("replace-links", changes)}
+    ${optionToggle("disguise-unreachable-links", changes)}
+    ${optionSelect(key, levels, minimum, !setting("disguise-unreachable-links", changes))}
+  </section>`;
+}
 
 function ancestors(doc) {
   const chain = [];
@@ -64,20 +102,27 @@ function read(scope) {
     scope,
     type,
     rule: { ...rule },
+    options: {},
+    ruleChanged: false,
     enabled: group && setting("hide-" + group),
     filter: group && type !== "Scene" ? setting("level-permission-" + group) : 0,
     navigation: type === "Scene" && setting("hide-scenes-nav"),
   };
 }
 
-async function save({ scope, rule, type, enabled, filter, navigation }) {
+async function save({ scope, rule, type, enabled, filter, navigation, options, ruleChanged }) {
   if (!game.user.isGM) return;
   const set = (key, value) => game.settings.set(MODULE_ID, key, value);
   if (typeof scope === "string") {
-    const values = { ...setting("rules") };
-    if (rule.list || rule.link) values[scope] = { list: rule.list ?? null, link: rule.link ?? null };
-    else delete values[scope];
-    await set("rules", values);
+    if (ruleChanged) {
+      const values = { ...setting("rules") };
+      if (rule.list || rule.link) values[scope] = { list: rule.list ?? null, link: rule.link ?? null };
+      else delete values[scope];
+      await set("rules", values);
+    }
+    for (const [key, value] of Object.entries(options)) {
+      if (value !== setting(key)) await set(key, value);
+    }
     if (scope === "world") return;
     if (type === "Scene") await set("hide-scenes-nav", navigation);
     else await set("level-permission-" + directories[type], filter);
@@ -116,11 +161,12 @@ function choice(field, labels, value, world = false) {
     .join("")}</div>`;
 }
 
-function quickChoices(rule) {
+function quickChoices(rule, replace) {
   return `<section class="hel-presets" role="group" aria-label="${t("presets")}">${Object.entries(presets)
     .map(([id, preset]) => {
-      const active = rule.list === preset.list && presentation(rule.link) === presentation(preset.link);
-      const hint = id === "secret" && !setting("replace-links") ? "secretBlockHint" : id + "Hint";
+      const active =
+        rule.list === preset.list && presentation(rule.link, replace) === presentation(preset.link, replace);
+      const hint = id === "secret" && !replace ? "secretBlockHint" : id + "Hint";
       return `<button type="button" data-preset="${id}" aria-pressed="${active}">
         <strong>${icon(preset.icon)}${t(id)}</strong><span>${t(hint)}</span>
       </button>`;
@@ -133,38 +179,34 @@ function editor(draft, count) {
   const world = scope === "world";
   const kind = world ? "world" : scope === type ? "type" : folder(scope) ? "folder" : "document";
   const path = world ? [] : [t("world"), ...(type === scope ? [] : [t(type)]), ...ancestors(scope).map(title)];
-  const mode = presentation(rule.link || (world ? "auto" : "inherit"));
+  const replace = setting("replace-links", draft.options);
+  const mode = presentation(rule.link || (world ? "auto" : "inherit"), replace);
   const choices = world ? ["auto", "allow"] : ["inherit", "auto", "allow"];
-  const replace = setting("replace-links");
   choices.push(...(replace ? ["text", "mask"] : ["block"]));
   return `<header>
     <div class="hel-path"><small>${t(kind)}</small>${world ? "" : `<span>${escape(path.join(" › "))}</span>`}</div>
     <h2>${escape(world ? t("defaults") : title(scope))}</h2>
     ${world ? `<p>${t("applies")}</p>` : ""}</header>
   ${world || (scope !== type && setting("hide-" + directories[type])) ? "" : toggle("enabled", "manage", enabled)}
-  ${!world && !enabled ? `<p class="hel-warn">${t("off")}</p>` : ""}
-  ${quickChoices(rule)}
+  ${!world && scope !== type && !enabled ? `<p class="hel-warn">${t("off")}</p>` : ""}
+  ${quickChoices(rule, replace)}
   <section><strong>${icon("eye")}${t("list")}</strong>
     ${choice("list", ["inherit", "hide", "show"], rule.list, world)}
-    ${
-      !world && scope === type && type !== "Scene" && !rule.list
-        ? select(
-            "filter",
-            "filter",
-            ["none", "upNone", "upLimited", "upObserver", "upOwner", "onlyLimited", "onlyObserver"].map((x, i) => [
-              i,
-              t(x),
-            ]),
-            filter,
-          )
-        : ""
-    }
-    ${type === "Scene" && scope === type ? toggle("navigation", "navigation", navigation) : ""}
+    ${!world && scope === type && type !== "Scene" && !rule.list ? select("filter", "filter", filters(), filter) : ""}
   </section>
   <section><strong>${icon("link")}${t("link")}</strong>
     ${choice("link", choices, mode)}
     <p>${t(!replace && mode === "auto" ? "autoBlockHint" : mode + "Hint")}</p>
   </section>
+  ${world ? linkOptions(draft.options) : ""}
+  ${
+    scope === "Scene"
+      ? `<section class="hel-options">
+    ${toggle("navigation", "navigation", navigation)}
+    ${optionKeys.Scene.map((key) => optionSelect(key, filters(), setting(key, draft.options))).join("")}
+  </section>`
+      : ""
+  }
   ${
     folder(scope)
       ? `<section class="hel-folder">
@@ -199,10 +241,20 @@ function playerSummary(draft, user, docs, doc, users) {
           )
         : ""
     }`;
-  if (!doc) return head + `<p>${t("empty")}</p>`;
-  const gmRow = `<section class="hel-sample"><small>${t("gmSidebar")}</small><div class="hel-row-preview">${icon(icons[doc.documentName])}<span class="ellipsis">${escape(doc.name)}</span></div></section>`;
-  if (!user) return head + gmRow + `<p>${t("empty")}</p>`;
-  const info = explainVisibility(doc, user, ruleContext(doc.documentName, draft));
+  const marker = doc
+    ? `<div class="hel-row-preview">${icon(icons[doc.documentName])}<span class="ellipsis">${escape(doc.name)}</span></div>`
+    : "";
+  const markerOptions =
+    draft.scope === "world"
+      ? optionToggle("no-background-only-symbol", draft.options) + optionToggle("add-css-unhideshow", draft.options)
+      : "";
+  const gmRow =
+    marker || markerOptions
+      ? `<section class="hel-sample"><small>${t("gmSidebar")}</small>${marker}${markerOptions}</section>`
+      : "";
+  const note = `<p class="hel-info">${icon("circle-info")}${t("readOnly")}</p>`;
+  if (!user || !doc) return head + `<p>${t("empty")}</p>` + gmRow + note;
+  const info = explainVisibility(doc, user, ruleContext(doc.documentName, draft), draft.options);
   const levels = ["noAccess", "limited", "observer", "owner"];
   const level = levels.findLastIndex((_, i) => doc.testUserPermission(user, i));
   const hidden = info.directoryHidden || level <= 0;
@@ -215,15 +267,15 @@ function playerSummary(draft, user, docs, doc, users) {
         : sources(info.listSource);
   const status = (symbol, label, value, muted, source) =>
     `<div class="hel-status"><span>${icon(symbol)}${t(label)}</span><b class="${muted ? "hel-warn" : "hel-ok"}">${t(value)}</b></div>${source ? `<p>${source}</p>` : ""}`;
-  const link = presentation(info.link);
+  const link = presentation(info.link, setting("replace-links", draft.options));
+  const linkSource = info.link === "text" && info.policy !== "text" ? t("belowMinimum") : sources(info.linkSource);
   return (
     head +
     `<section>${status("eye", "list", hidden ? "hidden" : "visible", hidden, reason)}
-    ${status("link", "link", link === "allow" ? "native" : link === "block" ? "blockedLabel" : link, link !== "allow", sources(info.linkSource))}
+    ${status("link", "link", link === "allow" ? "native" : link === "block" ? "blockedLabel" : link, link !== "allow", linkSource)}
     ${status("lock", "access", levels[level] ?? "noAccess", level <= 0)}
     </section>
-    ${gmRow}
-    <p class="hel-info">${icon("circle-info")}${t("readOnly")}</p>`
+    ${gmRow}${note}`
   );
 }
 
@@ -325,8 +377,8 @@ function panel(scope) {
         root.querySelector(".hel-row-preview"),
         target,
         ruleContext(target.documentName, draft),
-        setting("no-background-only-symbol"),
-        setting("add-css-unhideshow"),
+        setting("no-background-only-symbol", draft.options),
+        setting("add-css-unhideshow", draft.options),
       );
     results();
     root.querySelector(".hel-editor").scrollTop = mid;
@@ -366,7 +418,9 @@ function panel(scope) {
     if (name === "user") user = users.find((u) => u.id === value);
     else if (name === "sample") sample = value;
     else {
-      if (name === "filter") draft.filter = Number(value);
+      if (typeof scope === "string" && optionKeys[scope]?.includes(name)) {
+        draft.options[name] = event.target.type === "checkbox" ? checked : Number(value);
+      } else if (name === "filter") draft.filter = Number(value);
       else if (name === "enabled" || name === "navigation") draft[name] = checked;
       else draft.rule[name] = checked;
       dirty = true;
@@ -406,6 +460,7 @@ function panel(scope) {
     }
     // Keep existing world and flag values compatible when switching presentation modes.
     if (field) draft.rule[field] = choice === "inherit" ? undefined : choice === "block" ? "mask" : choice;
+    draft.ruleChanged = true;
     dirty = true;
     draw();
   });
