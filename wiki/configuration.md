@@ -37,7 +37,7 @@ Open **Edit visibility → Module** to adjust link handling across the world. Th
 
 To reproduce the old inaccessible-link behavior, enable both switches and keep **Auto**. A link blocked by the access threshold becomes plain text. A **Secret** rule still masks its title. Selecting **Text only** explicitly blocks the link even for players who meet the threshold.
 
-[See the link settings in English](images/v14/link-options.png) · [Italiano](images/v14/link-options_it.png)
+[See the link settings](images/v14/link-options.png)
 
 The main window checks clicks and drag actions before they reach the standard Foundry handler. If **libWrapper** is active, the module also checks calls to `_onClickDocumentLink` on managed document classes and journal pages. The **activateNote** hook checks map notes. Custom handlers that open a sheet directly can bypass these checks.
 
@@ -101,7 +101,7 @@ Hover over a scene name to see who is missing the entry and why. Clicking a yell
 
 In **Scenes → Type defaults**, **Hide in navigation for** filters navigation entries by ownership. **Use navigation name for** selects who sees the alternate name. Leave this filter unset to preserve the normal player label. Outside the selected levels, players see the real scene name. Use safe names if the title might reveal a spoiler.
 
-[See the scene filters in English](images/v14/scene-filters.png) · [Italiano](images/v14/scene-filters_it.png)
+[See the scene filters](images/v14/scene-filters.png)
 
 Version 14 changes only the display. Earlier versions could disable navigation or set default ownership to **None**. The module cannot infer the former values. Review each affected scene before inviting players.
 
@@ -144,6 +144,11 @@ Under **Interface**, choose scene navigation, the toolbelt, the right sidebar, t
 | Dice So Nice!    | **Right**. Choose the dice tab.                              |
 | Token Action HUD | **Interface**. The rule applies when the panel opens.        |
 | Boss Bar         | **Interface**. The rule also applies to bars rendered later. |
+| Carolingian UI   | **Interface → Scene navigation** controls its arrows.        |
+
+With Carolingian UI, use **Expand navigation** to hide just the toggle or **Entire section** to hide the whole bar, including its detached controls. **Scene list** also controls the left and right scrolling arrows. If you previously hid the toggle under **Additional buttons**, that choice carries over to **Expand navigation** while Carolingian UI is active.
+
+When Hidden Entity Links hides the active tab, it selects the first visible and enabled tab in the current order. For example, if Carolingian UI hides Chat and you hide Actors, the next available tab opens. If no tab is available, the hidden panel stays closed.
 
 Foundry control groups, scene tools and sidebar tabs are discovered by name. Other controls in the interface columns appear under **Additional buttons** when identifiable. Buttons with indistinguishable identifiers can share a rule. The editor skips chat messages, document rows and journal contents.
 

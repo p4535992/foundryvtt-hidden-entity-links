@@ -55,9 +55,9 @@ See the [build tools reference](../build/README.md) for the other commands. The 
 | `src/scripts/interface-areas.js`           | Fixed panels, hotbar slots and optional module selectors             |
 | `src/scripts/panel.js`                     | GM editor with a per-player rule summary                             |
 | `src/scripts/links.js`                     | Live content links and map note activation                           |
-| `src/lang/en.json`, `src/lang/it.json`     | English and Italian translations                                     |
+| `src/lang/`                                | Module interface translations                                        |
 | `build/` and `tests/`                      | Development scripts and Node test suites                             |
-| `wiki/` and `wiki/images/`                 | Versioned guides and screenshots                                     |
+| `wiki/`, `wiki/images/` and `wiki/videos/` | Versioned guides, screenshots, GIFs and WebM tutorials               |
 
 Use lowercase names with hyphens between words for source files. Keep relative JavaScript imports explicit, including the `.js` extension. Avoid spaces in asset names. The installed module contains runtime files only. Repository guides, source maps and build utilities stay out of the release ZIP.
 

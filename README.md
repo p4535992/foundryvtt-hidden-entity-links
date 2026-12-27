@@ -23,16 +23,49 @@ Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without addition
 ## Features
 
 - Hide or show individual actors, items, journal entries, roll tables, cards and scenes.
-- Set world, type, folder and document rules with a per-player rule summary in English or Italian.
+- Set world, type, folder and document rules and check the result for each player.
 - Filter directories by each player's ownership level. Manual overrides take priority.
 - Block inaccessible links without rewriting journal markup and hide soundtrack names and playlist controls.
 - [Set up the interface for one player or everyone](wiki/configuration.md#sidebars). Hide tools, tabs, macro slots and supported module panels, then check the player summary.
 
-The GM can tell **Secret** (yellow lock) from **Link only** (turquoise chain) before saving. The same markers appear in the sidebar. Players see neither badge.
+## See it in Foundry VTT 14
+
+### Hide a journal and keep its link
+
+Choose **Link only** for Captain Vela so players can open the captain's journal from the voyage log. Choose **Secret** for the ledger to block its link. The GM sees the markers in the editor and directory. Players see neither entry in the directory.
 
 [![Set Secret and Link only in the Foundry 14 sidebar](wiki/images/v14/sidebar-markers.gif)](wiki/videos/v14/sidebar-markers.webm)
 
-[Watch all five tutorials](wiki/tutorials.md) · [View static screenshots](wiki/screenshots.md)
+[Watch the GM tutorial](wiki/videos/v14/sidebar-markers.webm) · [See the player's view](wiki/videos/v14/player-links.webm) · [Inspect the GM sidebar](wiki/images/v14/gm-sidebar.png)
+
+### Give one player a different interface
+
+In **Edit visibility → Module → Interface**, hide **Actors** for **All players**. Select a player under **Configure for** to show the tab again for that player and hide macro slots 3 and 8. Check **Summary** before saving.
+
+[![The GM sets a shared rule, makes a player exception and hides two macro slots](wiki/images/v14/player-profiles.gif)](wiki/videos/v14/player-profiles.webm)
+
+[Watch the profile tutorial](wiki/videos/v14/player-profiles.webm) · [See the saved exception](wiki/images/v14/profile-actors.png)
+
+### Read the scene markers
+
+[![Three GM navigation entries with yellow, red and blue stripes](wiki/images/v14/scene-navigation-gm.png)](wiki/videos/v14/scene-navigation.webm)
+
+**Yellow** means the scene is hidden from every player's navigation bar. **Red** means visibility differs by player. **Blue** means the scene is explicitly shown to everyone. Click a yellow or red scene as GM to see who is missing it and why.
+
+<details>
+<summary>Using Carolingian UI? See how to hide the separate navigation arrow.</summary>
+
+Under **Interface → Scene navigation**, hide **Expand navigation** to remove just the arrow. Hide **Entire section** to remove the bar and the arrow together.
+
+[![The GM hides Expand navigation and keeps Scene list visible](wiki/images/v14/carolingian-navigation.png)](wiki/videos/v14/carolingian-ui.webm)
+
+[Watch the player view](wiki/videos/v14/carolingian-ui.webm) to see the navigation change and the sidebar skip a tab hidden by Carolingian UI.
+
+</details>
+
+For a new world, start with [world defaults](wiki/videos/v14/world-defaults.webm) and [folder rules and exceptions](wiki/videos/v14/folder-rules.webm).
+
+[Browse all seven tutorials and GIFs](wiki/tutorials.md) · [View the screenshot gallery](wiki/screenshots.md)
 
 ## Installation
 

@@ -16,7 +16,12 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Histori
 - The visibility editor now groups link replacement, minimum access and GM markers under Module. Both scene navigation filters are under Scenes. Saved world settings carry over.
 - Blocked links keep the original markup and title by default. Enable **Replace blocked links** to use the previous masking and plain text options. Optional libWrapper integration checks direct document link activations.
 - The visibility editor puts Secret, Link only and Standard first, groups entries by folder and shows which document types are enabled.
-- Tutorial videos and GIFs now use English captions by default. The original bilingual recordings remain available with the `_it` suffix.
+- Refreshed the Foundry 14 screenshots and English video tutorials. New recordings cover player profiles, macro slots and Carolingian UI.
+
+### Fixed
+
+- Carolingian UI's detached scene navigation toggle now follows **Expand navigation** and the whole navigation bar. Existing rules for the extra button still work.
+- Hiding the active sidebar tab now selects an available tab in display order, skipping tabs hidden or disabled by other modules.
 
 ## [14.0.0] - 2026-12-27
 

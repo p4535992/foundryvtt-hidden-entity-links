@@ -7,6 +7,20 @@ const put = (name, value) => game.settings.set(MODULE_ID, name, value);
 /** Escape each segment separately so names from modules cannot change the path hierarchy. */
 export const controlKey = (...parts) => parts.map(encodeURIComponent).join("/");
 const tabSettings = new Map(sidebarTabs.map((tab) => [controlKey("right", tab), "hide" + tab]));
+const expandNavigation = "ui/navigation/expand";
+const legacyExpand = "extra/left/ui-left-column-2/crlngn-scene-navigation-expand/";
+
+// Before the toggle was recognized, it could be saved as an additional left button.
+function controlSet(values, before, after) {
+  const keys = new Set(values);
+  // Keep the original key on disk when saving unrelated changes.
+  if (before && before.has(expandNavigation) === after.has(expandNavigation)) return keys;
+  if (keys.has(legacyExpand) && game.modules?.get("crlngn-ui")?.active) {
+    keys.delete(legacyExpand);
+    keys.add(expandNavigation);
+  }
+  return keys;
+}
 
 // Absence from a player's current toolbar alone does not establish a GM restriction.
 const gmOnly = new Set([
@@ -33,7 +47,7 @@ export function isGMOnly(id) {
 
 /** Keep the original per-tab settings when upgrading a world. */
 export function hiddenControls() {
-  const values = new Set(get("hidden-controls"));
+  const values = controlSet(get("hidden-controls"));
   for (const [id, name] of tabSettings) if (get(name)) values.add(id);
   return values;
 }
@@ -41,7 +55,7 @@ export function hiddenControls() {
 /** Merge only edited controls so unrelated changes from another GM survive. */
 export async function saveControls(original, selected) {
   if (!game.user.isGM) return;
-  const current = new Set(get("hidden-controls"));
+  const current = controlSet(get("hidden-controls"), original, selected);
   let changed = false;
   for (const id of new Set([...original, ...selected])) {
     const hide = selected.has(id);
@@ -59,7 +73,7 @@ export async function saveControls(original, selected) {
 
 /** A sparse set of overrides. An exemption suspends overrides without deleting them. */
 export function interfaceProfile(values = {}) {
-  return { hide: new Set(values.hide), show: new Set(values.show), exempt: !!values.exempt };
+  return { hide: controlSet(values.hide), show: controlSet(values.show), exempt: !!values.exempt };
 }
 
 /** Read the shared and personal rules once per render or editing session. */
@@ -137,7 +151,7 @@ export function tabHidden(tab, user) {
 }
 
 function patchSet(saved, before, after) {
-  const merged = new Set(saved);
+  const merged = controlSet(saved, before, after);
   for (const id of before) if (!after.has(id)) merged.delete(id);
   for (const id of after) if (!before.has(id)) merged.add(id);
   return [...merged];

@@ -12,11 +12,17 @@ const action = (part, name) => [name, part + ' [data-action="' + name + '"]'];
 const hud = "#token-hud";
 const bar = "#hotbar";
 
+// Carolingian mounts these navigation controls outside Foundry's navigation element.
+const expandNavigation = "#scene-navigation-expand, #crlngn-scene-navigation-expand";
+const scrollNavigation = "#ui-left .crlngn-btn:is(.ui-nav-left, .ui-nav-right)";
+/** Already covered by the navigation settings, including controls inserted after render. */
+export const navigationControls = expandNavigation + ", " + scrollNavigation;
+
 // Only these hard-coded selectors ever enter a stylesheet. Module buttons use DOM references.
 const areas = [
   group("navigation", "map", "#scene-navigation", [
-    ["expand", "#scene-navigation-expand"],
-    ["scenes", "#scene-navigation-viewed, #scene-navigation-active, #scene-navigation-inactive"],
+    ["expand", expandNavigation],
+    ["scenes", "#scene-navigation-viewed, #scene-navigation-active, #scene-navigation-inactive, " + scrollNavigation],
     ["levels", "#scene-navigation-levels"],
   ]),
   group("toolbelt", "toolbox", "#scene-controls"),

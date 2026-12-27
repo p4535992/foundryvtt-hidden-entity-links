@@ -1,6 +1,6 @@
 # Visibility and links in Foundry VTT 14
 
-These screenshots show one test world in Foundry 14.371 with D&D 5e 6.1.2. The GM configures a journal folder while a second browser shows the player's journal. The player retains **Observer** access throughout.
+These screenshots show Foundry 14.371 with D&D 5e 6.1.2. In the journal examples the GM changes visibility while a second browser shows the player's journal. The player retains **Observer** access throughout.
 
 ## The GM sidebar
 
@@ -22,12 +22,19 @@ Choose the player in **Configure for**. **Summary** lists what the current draft
 
 [![Player summary with two hidden hotbar slots](images/v14/interface-summary.png)](images/v14/interface-summary.png)
 
-| View            | English                                                           | Italiano                                                           |
-| --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Player summary  | [Summary](images/v14/interface-summary.png)                       | [Riepilogo](images/v14/interface-summary_it.png)                   |
-| Hotbar          | [Slots](images/v14/interface-slots.png)                           | [Caselle](images/v14/interface-slots_it.png)                       |
-| Optional panels | [Boss Bar and Token Action HUD](images/v14/interface-modules.png) | [Boss Bar e Token Action HUD](images/v14/interface-modules_it.png) |
-| GM controls     | [Stairways](images/v14/interface-personal.png)                    | [Stairways](images/v14/interface-personal_it.png)                  |
+### One player's exception
+
+In the [profile tutorial](videos/v14/player-profiles.webm), the GM hides Actors for all players, then selects **Lab Player** and turns **Entire tab** back on. The blue stripes and **Custom** label identify the exception. Select the curved arrow to restore the default.
+
+[![Blue stripes mark the exception for the Actors tab](images/v14/profile-actors.png)](videos/v14/player-profiles.webm)
+
+[Check the saved summary](images/v14/profile-summary.png) · [Inspect macro slots](images/v14/interface-slots.png) · [See Boss Bar and Token Action HUD](images/v14/interface-modules.png) · [See GM-only Stairways controls](images/v14/interface-personal.png)
+
+### Carolingian UI
+
+Hide **Expand navigation** to remove the separate arrow from the player's view. **Scene list** also controls the scrolling arrows. Hide **Entire section** to remove all navigation controls.
+
+[![The GM hides just the navigation arrow while keeping the scene list visible](images/v14/carolingian-navigation.png)](videos/v14/carolingian-ui.webm)
 
 ## Individual sidebar buttons
 
@@ -37,10 +44,7 @@ Under **Module → Interface**, the GM hides **Select Targets** and the **Journa
 
 [![The player retains the other tools and journal controls](images/v14/sidebar-player.png)](images/v14/sidebar-player.png)
 
-| Editor                   | English                               | Italiano                                   |
-| ------------------------ | ------------------------------------- | ------------------------------------------ |
-| Scene controls           | [Left](images/v14/sidebar-left.png)   | [Sinistra](images/v14/sidebar-left_it.png) |
-| Sidebar tabs and actions | [Right](images/v14/sidebar-right.png) | [Destra](images/v14/sidebar-right_it.png)  |
+[Left controls](images/v14/sidebar-left.png) · [Right tabs and actions](images/v14/sidebar-right.png)
 
 [Read about saving, restoring and limitations](configuration.md#sidebars).
 
@@ -54,8 +58,6 @@ Under **Module**, turn on **Replace blocked links** to see **Text only** and **M
 
 ![Draft link settings and the player's native access](images/v14/link-options.png)
 
-[See the Italian panel with Solo testo selected](images/v14/link-options_it.png).
-
 ## 2. Enable journals
 
 Select **Journals**, enable its rules and save. The directory and link settings inherit independently. The Module screen now shows **On** beside Journals.
@@ -68,11 +70,13 @@ The GM hides entries under **Greyhaven**. The journal inside **Smugglers** inher
 
 ![Inherited folder rule](images/v14/folder-rule.png)
 
-[See the Italian editor with Segreto selected](images/v14/folder-secret_it.png).
+The GM selects **Standard** for **Harbour Map**. This exception leaves the other journals under the folder rule.
+
+[![Harbour Map is listed with a working link](images/v14/folder-exception.png)](videos/v14/folder-rules.webm)
 
 ## 4. Check the player view
 
-The GM selects **Standard** for **Harbour Map**. The map link works, while links to **The Secret Ledger** and its page keep their original appearance but cannot be opened. This is the player's actual journal window.
+The map link works, while links to **The Secret Ledger** and its page keep their original appearance but cannot be opened. This is the player's actual journal window.
 
 ![Player journal with one active link and two blocked links](images/v14/player-journal.png)
 
@@ -82,12 +86,14 @@ Changing just the ledger's link choice to **Active** lets the player open it whi
 
 ![Document exception for the direct link](images/v14/document-exception.png)
 
+In the [player tutorial](videos/v14/player-links.webm) the player follows the same link after the GM allows it.
+
+[![The Secret Ledger opens from the voyage log](images/v14/player-ledger.png)](videos/v14/player-links.webm)
+
 ## Scene navigation filters
 
 **Scenes → Type defaults** contains both navigation filters. Select who should lose the navigation entry and who should see the alternative name.
 
 ![Scene visibility and navigation names](images/v14/scene-filters.png)
-
-[See the Italian scene settings](images/v14/scene-filters_it.png).
 
 See [configuration](configuration.md) for rule precedence, native access and other entry points.

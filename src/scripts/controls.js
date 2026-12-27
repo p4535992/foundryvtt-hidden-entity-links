@@ -1,6 +1,6 @@
 import { MODULE_ID } from "./constants.js";
 import { controlKey as key, controlStatus, interfaceRules, hiddenControls, saveControls } from "./control-rules.js";
-import { interfaceGroups, styleInterface, tabSections } from "./interface-areas.js";
+import { interfaceGroups, navigationControls, styleInterface, tabSections } from "./interface-areas.js";
 
 export { hiddenControls, saveControls };
 const hidden = MODULE_ID + "-hidden";
@@ -85,6 +85,13 @@ export function renderTabActions(app, html) {
   else filtered.delete(html);
 }
 
+// A module can hide a tab through its parent, without changing the button itself.
+function availableTab(button) {
+  if (button.disabled || button.closest(`.${hidden}, [hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]`))
+    return false;
+  return button.checkVisibility({ visibilityProperty: true });
+}
+
 /** Hide selected tabs and popouts and move off a hidden active tab if a fallback exists. */
 export function renderSidebar(app, html) {
   const { status } = current();
@@ -97,10 +104,13 @@ export function renderSidebar(app, html) {
     app.popouts?.[tab]?.element?.classList.toggle(hidden, state.hide);
   }
   const active = buttons.find((button) => button.dataset.tab === app.tabGroups?.primary);
-  if (active?.closest("." + hidden)) {
-    const fallback = buttons.find((button) => !button.closest("." + hidden) && !button.hidden && !button.disabled);
+  if (!active?.closest("." + hidden)) return;
+  // Let other render hooks finish filtering and sorting before reading the visible tab order.
+  requestAnimationFrame(() => {
+    if (!active.isConnected || app.tabGroups.primary !== active.dataset.tab || !active.closest("." + hidden)) return;
+    const fallback = [...html.querySelectorAll(tabs)].find(availableTab);
     if (fallback) app.changeTab(fallback.dataset.tab, "primary");
-  }
+  });
 }
 
 /** Preserve the native context predicate, including its checks for other players. */
@@ -121,7 +131,8 @@ export function configurePlayerMenu(_app, entries) {
 const extraSelector =
   "button, [role=button], .ui-control, .control-tool, a.control-icon, .tool[data-tool], a[data-action]";
 const skip =
-  ".directory-item,.directory-list,.chat-log,.chat-message,.combatant,.application.sheet,#chat-message,#scene-navigation,#hotbar,#players,#sidebar-tabs [data-tab],#sidebar-tabs [data-action=toggleState],#scene-controls button:is([data-control],[data-tool])";
+  ".directory-item,.directory-list,.chat-log,.chat-message,.combatant,.application.sheet,#chat-message,#scene-navigation,#hotbar,#players,#sidebar-tabs [data-tab],#sidebar-tabs [data-action=toggleState],#scene-controls button:is([data-control],[data-tool])," +
+  navigationControls;
 
 // Find buttons mounted directly in an interface column, even outside the native control registry.
 function extras() {

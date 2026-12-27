@@ -111,6 +111,33 @@ test("sidebar drafts retain old tabs and concurrent edits and cannot be saved by
   second.change({ cmd: "clear" });
   await second.save();
   assert.equal(hiddenControls().size, 0);
+
+  const legacy = "extra/left/ui-left-column-2/crlngn-scene-navigation-expand/";
+  const expand = "ui/navigation/expand";
+  values.set("hidden-controls", [legacy]);
+  assert.equal(hiddenControls().has(expand), false);
+  globalThis.game.modules = new Map([["crlngn-ui", { active: true }]]);
+  globalThis.game.users = { contents: [{ id: "p", name: "Player" }] };
+  values.set("interface-rules", { p: { show: [legacy] } });
+  values.set("personal-controls", [legacy]);
+  assert.deepEqual([...hiddenControls()], [expand]);
+  assert.equal(controlStatus()(expand).hide, true);
+  const edit = controlEditor();
+  edit.change({ helToggle: "left/notes" });
+  await edit.save();
+  assert.deepEqual(values.get("hidden-controls"), [legacy, "left/notes"]);
+  const remove = controlEditor();
+  remove.change({ helToggle: expand });
+  remove.change({ profile: "personal", helToggle: expand });
+  remove.change({ profile: "p", helReset: expand });
+  await remove.save();
+  assert.deepEqual(values.get("hidden-controls"), ["left/notes"]);
+  assert.deepEqual(values.get("personal-controls"), []);
+  assert.deepEqual(values.get("interface-rules"), {});
+  values.set("hidden-controls", ["ui/navigation"]);
+  values.set("interface-rules", { p: { show: [expand] } });
+  assert.equal(controlStatus()(expand).stripe, "striped");
+  assert.equal(controlStatus()("ui/navigation/scenes").stripe, "striped");
 });
 
 test("tool IDs are scoped to a group and hidden groups leave child choices intact", (t) => {
