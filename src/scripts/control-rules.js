@@ -8,6 +8,29 @@ const put = (name, value) => game.settings.set(MODULE_ID, name, value);
 export const controlKey = (...parts) => parts.map(encodeURIComponent).join("/");
 const tabSettings = new Map(sidebarTabs.map((tab) => [controlKey("right", tab), "hide" + tab]));
 
+// Absence from a player's current toolbar alone does not establish a GM restriction.
+const gmOnly = new Set([
+  "left/stairways",
+  "left/tiles",
+  "left/walls",
+  "left/lighting",
+  "left/sounds",
+  "left/tokens/unconstrainedMovement",
+  "right/scenes",
+  "right/settings/openApp/world",
+  "right/settings/openApp/players",
+  "right/settings/openApp/invitations",
+  "right/settings/openApp/setup",
+  "ui/token/locked",
+  "ui/token/visibility",
+]);
+
+/** A GM-only group also reserves all of its tools, including late additions. */
+export function isGMOnly(id) {
+  const end = id.indexOf("/", id.indexOf("/") + 1);
+  return gmOnly.has(id) || (end !== -1 && gmOnly.has(id.slice(0, end)));
+}
+
 /** Keep the original per-tab settings when upgrading a world. */
 export function hiddenControls() {
   const values = new Set(get("hidden-controls"));
@@ -64,7 +87,8 @@ export function interfaceView(rules, who) {
   const profile = personal ? rules.personal : rules.profiles.get(who);
   const hidden = new Set(personal || profile?.exempt ? [] : rules.defaults);
   if (profile && !profile.exempt) {
-    for (const id of profile.hide) hidden.add(id);
+    // Older GM profiles could hide a tool that is now read-only. Leave stored preferences intact.
+    for (const id of profile.hide) if (!personal || !isGMOnly(id)) hidden.add(id);
     for (const id of profile.show) hidden.delete(id);
   }
   const parent = (id) => parents(id).find((p) => hidden.has(p));
@@ -90,7 +114,8 @@ export function controlStatus(rules = interfaceRules()) {
     if (cache.has(id)) return cache.get(id);
     const hide = self.hides(id);
     let stripe = "";
-    if (gm && !hide) {
+    if (gm && isGMOnly(id)) stripe = "striped";
+    else if (gm && !hide) {
       const count = views.filter((view) => view.hides(id)).length;
       if (count) stripe = count === views.length ? "striped" : "mixed";
       else if (views.some((view) => !view.profile?.exempt && view.profile?.show.has(id))) stripe = "shown";

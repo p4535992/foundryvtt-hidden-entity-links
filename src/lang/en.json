@@ -321,6 +321,8 @@
       "search": "Search field",
       "defaults": "All players",
       "personal": "My UI (GM)",
+      "gmOnly": "GM only",
+      "gmOnlyHint": "Only GMs see these controls. Their visibility is fixed.",
       "audience": "Configure for",
       "apply": "Rules active",
       "exempt": "Exempt",

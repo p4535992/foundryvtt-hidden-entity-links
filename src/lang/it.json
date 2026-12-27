@@ -321,6 +321,8 @@
       "search": "Campo di ricerca",
       "defaults": "Tutti i giocatori",
       "personal": "La mia UI (GM)",
+      "gmOnly": "Solo GM",
+      "gmOnlyHint": "Solo i GM vedono questi comandi. La visibilità è fissa.",
       "audience": "Configura per",
       "apply": "Regole attive",
       "exempt": "Esente",

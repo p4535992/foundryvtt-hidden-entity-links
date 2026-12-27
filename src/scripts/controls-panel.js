@@ -1,6 +1,6 @@
 import { MODULE_ID } from "./constants.js";
 import { controlGroups } from "./controls.js";
-import { interfaceRules, interfaceView, interfaceChanged, saveInterface } from "./control-rules.js";
+import { interfaceRules, interfaceView, interfaceChanged, isGMOnly, saveInterface } from "./control-rules.js";
 import { playerGroups, inspectControls } from "./control-catalog.js";
 
 const t = (name) => game.i18n.localize(MODULE_ID + ".controls." + name);
@@ -9,6 +9,7 @@ const icon = (value) => `<i class="${escape(value || "fa-solid fa-circle-dot")}"
 const count = (n) => (n ? `<b class="hel-count">${n}</b>` : "");
 const sides = { left: "align-left", right: "align-right", areas: "grip", summary: "list-check" };
 const auto = "ui/hotbar/auto";
+const shield = () => icon("fa-solid fa-user-shield");
 
 /** Share a single draft across all tabs and players. Reports last only for the open editor. */
 export function controlEditor(previous, redraw) {
@@ -71,11 +72,11 @@ export function controlEditor(previous, redraw) {
       }
     }
     if (cmd === "exempt" && p && !personal) p.exempt = !p.exempt;
-    if (helReset) {
+    if (helReset && !isGMOnly(helReset)) {
       hide.delete(helReset);
       p?.show.delete(helReset);
     }
-    if (helToggle && !p?.exempt && !view.parent(helToggle)) {
+    if (helToggle && !isGMOnly(helToggle) && !p?.exempt && !view.parent(helToggle)) {
       if (view.hidden.has(helToggle)) {
         hide.delete(helToggle);
         if (p && !personal) p.show.add(helToggle);
@@ -100,9 +101,14 @@ export function controlEditor(previous, redraw) {
     const own = (id) => player && (p.hide.has(id) || p.show.has(id));
     const source = (id) =>
       exempt ? "exempt" : view.parent(id) ? "parent" : own(id) ? "override" : player ? "inherited" : "";
-    const stripe = (id) => (view.hides(id) ? "striped" : !exempt && p?.show.has(id) ? "shown" : "");
+    const stripe = (id) => (isGMOnly(id) || view.hides(id) ? "striped" : !exempt && p?.show.has(id) ? "shown" : "");
     function option(item, label = item.label, slot = false) {
       const id = item.id;
+      if (isGMOnly(id)) {
+        return `<div class="hel-tool hel-gm-only" data-stripe="striped" title="${escape(t("gmOnlyHint"))}">
+          ${icon(item.icon)}<span>${escape(label)}</span><em>${t("gmOnly")}</em>${shield()}
+        </div>`;
+      }
       const hidden = view.hides(id);
       const disabled = exempt || view.parent(id);
       const hint = source(id);
@@ -131,12 +137,18 @@ export function controlEditor(previous, redraw) {
       )
       .join("");
     const list = items
-      .map(
-        (g) => `
-      <button type="button" class="hel-scope" data-group="${escape(g.id)}" aria-current="${g === current}" data-stripe="${stripe(g.id)}">
-        ${icon(g.icon)}<span>${escape(g.label)}</span>${view.hides(g.id) ? icon("fa-solid fa-eye-slash") : count(g.children.filter((c) => view.hides(c.id)).length)}
-      </button>`,
-      )
+      .map((g) => {
+        const reserved = isGMOnly(g.id);
+        const badge = reserved
+          ? shield()
+          : view.hides(g.id)
+            ? icon("fa-solid fa-eye-slash")
+            : count(g.children.filter((c) => view.hides(c.id)).length);
+        return `<button type="button" class="hel-scope" data-group="${escape(g.id)}" aria-current="${g === current}" data-stripe="${stripe(g.id)}"
+          ${reserved ? `aria-label="${escape(g.label + " · " + t("gmOnly"))}" title="${escape(t("gmOnlyHint"))}"` : ""}>
+          ${icon(g.icon)}<span>${escape(g.label)}</span>${badge}
+        </button>`;
+      })
       .join("");
     const legend = (who === "personal" ? ["striped"] : player ? ["striped", "shown"] : ["striped", "shown", "mixed"])
       .map(
@@ -150,7 +162,7 @@ export function controlEditor(previous, redraw) {
       <select aria-label="${t("audience")}" name="profile">${picker("", t("defaults"))}${players.map((u) => picker(u.id, u.name)).join("")}${picker("personal", t("personal"))}</select>
       ${player ? `<button type="button" class="hel-scope hel-exempt" data-cmd="exempt" aria-pressed="${exempt}">${icon("fa-solid fa-" + (exempt ? "toggle-off" : "toggle-on"))}${t(exempt ? "exempt" : "apply")}</button>` : ""}
       ${tabs}
-      <div class="hel-key">${legend}</div>
+      <div class="hel-key">${legend}${who === "personal" ? `<p class="hel-legend">${shield()}${t("gmOnly")}</p>` : ""}</div>
     </nav>`;
     const status = who === "personal" ? "local" : pending ? "loading" : live ? "live" : "estimate";
     const header = `<header><div class="hel-heading"><small>${t(side === "left" ? "groups" : side === "right" ? "tabs" : side)}</small>
@@ -158,8 +170,10 @@ export function controlEditor(previous, redraw) {
         <p class="hel-origin">${t(status)}</p></header>`;
     function details(g) {
       if (!g) return "";
-      const parent =
-        g.heading || g.id === "ui/notifications"
+      const reserved = isGMOnly(g.id);
+      const parent = reserved
+        ? `<p class="hel-gm-note">${shield()}${t("gmOnlyHint")}</p>`
+        : g.heading || g.id === "ui/notifications"
           ? ""
           : option(g, t(side === "left" ? "group" : side === "right" ? "tab" : "whole"));
       const hotbar = g.id === "ui/hotbar";
@@ -177,12 +191,12 @@ export function controlEditor(previous, redraw) {
       return `<small>${escape(title)}</small><h2>${escape(g.label)}</h2>
       ${parent}
       ${g.id === "right/settings" ? `<p class="hel-warn">${t("settingsHint")}</p>` : ""}
-      ${view.hides(g.id) && g.children.length ? `<p>${t("parentHint")}</p>` : ""}
+      ${!reserved && view.hides(g.id) && g.children.length ? `<p>${t("parentHint")}</p>` : ""}
       <div class="hel-items">
         ${hotbar ? option({ id: auto, label: t("auto"), icon: "fa-solid fa-hourglass" }) : ""}
         ${choices}${hotbar ? `<div class="hel-slots">${grid}</div>` : ""}
       </div>
-      <p class="hel-info">${icon("fa-solid fa-circle-info")}${t(who === "personal" ? "recovery" : "notice")}</p>`;
+      ${reserved ? "" : `<p class="hel-info">${icon("fa-solid fa-circle-info")}${t(who === "personal" ? "recovery" : "notice")}</p>`}`;
     }
     function summary(hidden) {
       return (
@@ -197,7 +211,7 @@ export function controlEditor(previous, redraw) {
               if (slots.length) labels.push(t("slot") + " " + slots.join(", "));
               if (g.id === "ui/hotbar" && view.hidden.has(auto) && !view.hides(g.id)) labels.push(t("auto"));
               return `<button type="button" class="hel-report" data-side="${name}" data-group="${escape(g.id)}">
-          <strong>${icon(g.icon)}${escape(g.label)}</strong>
+          <strong>${icon(g.icon)}${escape(g.label)}${isGMOnly(g.id) ? ` · ${shield()} ${t("gmOnly")}` : ""}</strong>
           <span>${escape(group && hidden ? t("whole") : labels.join(" · ") || t("whole"))}</span>
         </button>`;
             }),

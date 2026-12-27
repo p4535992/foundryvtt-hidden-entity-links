@@ -116,11 +116,13 @@ The editor queries connected players for their available controls. The shared li
 
 | GM marker        | Meaning on the live interface                |
 | ---------------- | -------------------------------------------- |
-| Yellow and black | Hidden for all players                       |
+| Yellow and black | Hidden from all players or reserved for GMs  |
 | Blue and black   | Explicitly shown with no player hiding it    |
 | Red and black    | Hidden for some players and shown for others |
 
 The red stripes summarize differences between players. Each player still has one on/off switch. In an individual profile the eye and the text beneath the label show that player's choice and its source. Ordinary visible buttons keep their own style. A visible rule can only reveal what Foundry already provides.
+
+In **My UI (GM)**, the shield and **GM only** label identify controls that Foundry or a module already reserves for GMs. Select a group such as [Stairway Controls](images/v14/interface-personal.png) to inspect its tools. These rows have no visibility switch and are omitted from player profiles. The editor ignores older personal settings that hid these controls.
 
 ### Panels and macro slots
 

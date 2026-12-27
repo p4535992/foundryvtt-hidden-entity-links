@@ -15,6 +15,11 @@ function snapshot() {
   const affected = new Set(
     [...keys].filter((k) => k.startsWith("right/") && k.split("/").length > 2).map((k) => k.split("/")[1]),
   );
+  // These tabs have native GM-only actions even when no visibility rules are set.
+  if (game.user.isGM) {
+    affected.add("scenes");
+    affected.add("settings");
+  }
   return { status, affected };
 }
 function current() {

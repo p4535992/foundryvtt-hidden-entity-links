@@ -11,6 +11,7 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Histori
 
 ### Changed
 
+- GM-only controls such as Stairways now show yellow and black stripes and a read-only shield in **My UI (GM)**. Striped rows use white labels on a darker background for readability.
 - The visibility editor now groups link replacement, minimum access and GM markers under Module. Both scene navigation filters are under Scenes. Saved world settings carry over.
 - Blocked links keep the original markup and title by default. Enable **Replace blocked links** to use the previous masking and plain text options. Optional libWrapper integration checks direct document link activations.
 - The visibility editor puts Secret, Link only and Standard first, groups entries by folder and shows which document types are enabled.

@@ -1,26 +1,12 @@
 import { MODULE_ID } from "./constants.js";
 import { controlGroups } from "./controls.js";
+import { isGMOnly } from "./control-rules.js";
 
 const queryName = MODULE_ID + ".controls";
 const sides = ["left", "right", "areas"];
-const gmOnly = new Set([
-  "left/stairways",
-  "left/tiles",
-  "left/walls",
-  "left/lighting",
-  "left/sounds",
-  "left/tokens/unconstrainedMovement",
-  "right/scenes",
-  "right/settings/openApp/world",
-  "right/settings/openApp/players",
-  "right/settings/openApp/invitations",
-  "right/settings/openApp/setup",
-  "ui/token/locked",
-  "ui/token/visibility",
-]);
 
 function available(id, user) {
-  if (gmOnly.has(id)) return false;
+  if (isGMOnly(id)) return false;
   if (id === "left/drawings") return user?.can?.("DRAWING_CREATE") ?? false;
   if (id === "left/regions") return user?.can?.("REGION_CREATE") ?? true;
   if (id.startsWith("right/") && id.includes("/createFolder/")) return false;
@@ -108,14 +94,14 @@ export function playerGroups(local, players, reports, who) {
       for (const child of group.children) known.set(child.id, child);
     }
   function add(side, group, children) {
-    if (gmOnly.has(group.id)) return;
+    if (isGMOnly(group.id)) return;
     let entry = groups[side].find((g) => g.id === group.id);
     if (!entry) {
       entry = { ...(known.get(group.id) ?? group), children: [] };
       groups[side].push(entry);
     }
     for (const child of children) {
-      if (gmOnly.has(child.id) || entry.children.some((c) => c.id === child.id)) continue;
+      if (isGMOnly(child.id) || entry.children.some((c) => c.id === child.id)) continue;
       entry.children.push(known.get(child.id) ?? child);
     }
   }

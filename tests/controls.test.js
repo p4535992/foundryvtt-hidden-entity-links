@@ -205,11 +205,16 @@ test("personal recovery and resetting a single choice leave the other profiles u
   values.set("interface-rules", { a: { hide: ["ui/camera"], show: ["right/actors"] } });
   const editor = controlEditor();
   editor.change({ profile: "personal" });
-  editor.change({ helToggle: "left/stairways" });
+  assert.equal(editor.change({ helToggle: "left/stairways" }), false);
+  assert.equal(editor.change({ helToggle: "left/stairways/create" }), false);
+  editor.change({ helToggle: "left/notes" });
   editor.change({ profile: "a" });
   editor.change({ helReset: "right/actors" });
   await editor.save();
-  assert.equal(controlStatus()("left/stairways").hide, true);
+  assert.deepEqual(values.get("personal-controls"), ["left/notes"]);
+  assert.equal(controlStatus()("left/notes").hide, true);
+  assert.deepEqual(controlStatus()("left/stairways"), { hide: false, stripe: "striped" });
+  assert.deepEqual(controlStatus()("left/stairways/create"), { hide: false, stripe: "striped" });
   assert.equal(controlStatus()("right/actors").stripe, "striped");
   assert.equal(controlStatus()("ui/camera").stripe, "striped");
   const another = controlEditor();
@@ -221,7 +226,19 @@ test("personal recovery and resetting a single choice leave the other profiles u
 });
 
 test("player inventories omit GM widgets, accept late additions, and handle clients going offline", async (t) => {
-  fixture(t);
+  const { values, writes } = fixture(t);
+  values.set("personal-controls", ["left/stairways", "left/stairways/create", "ui/token/locked"]);
+  assert.deepEqual(controlStatus()("left/stairways/create"), { hide: false, stripe: "striped" });
+  assert.deepEqual(controlStatus()("left/stairways-extra/create"), { hide: false, stripe: "" });
+  const editor = controlEditor();
+  editor.change({ profile: "personal", side: "areas", group: "ui/token" });
+  const panel = editor.render("");
+  assert.match(panel, /hel-gm-only" data-stripe="striped"[^>]*>[^]*?fa-user-shield/);
+  assert.doesNotMatch(panel, /data-hel-toggle="ui\/token\/(locked|visibility)"/);
+  assert.match(panel, /data-hel-toggle="ui\/token\/target"/);
+  assert.equal(editor.change({ helToggle: "ui/token/locked" }), false);
+  await editor.save();
+  assert.deepEqual(writes, []);
   const gm = {
     left: [
       { id: "left/stairways", children: [] },

@@ -108,6 +108,30 @@
             outline: 2px solid #fff4d6;
         }
     }
+    // Keep the stripes strongest beside the icons and give the labels a quiet background.
+    .application.hel-window .hel-panel .hel-grid.hel-bars :is(.hel-tool, .hel-scope)[data-stripe="#{$state}"] {
+        background-image:
+            linear-gradient(90deg, transparent, #101118db 42px, #101118db calc(100% - 42px), transparent),
+            repeating-linear-gradient(135deg, #121117 0 6px, $tint 6px 12px) !important;
+        opacity: 1;
+        span {
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 1px 2px #000;
+        }
+        em {
+            color: #f3f4fa;
+            font-size: 12px;
+            opacity: 1;
+        }
+        i {
+            color: $edge;
+        }
+        &:disabled {
+            outline-color: $tint;
+            border-color: transparent;
+        }
+    }
 }
 .application.hel-window .hel-panel .hel-grid.hel-bars {
     nav {
@@ -136,6 +160,29 @@
         width: 23px;
         height: 13px;
         border-radius: 3px;
+    }
+    .hel-legend .fa-user-shield {
+        width: 23px;
+        margin: 0;
+        text-align: center;
+        color: #ffd238;
+    }
+    .hel-gm-note {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #f3f4fa;
+        i {
+            margin: 0;
+            color: #ffd238;
+        }
+    }
+    .hel-tool.hel-gm-only {
+        border-radius: 6px;
+        flex: none;
+        em {
+            white-space: nowrap;
+        }
     }
     main {
         padding-top: 0;
