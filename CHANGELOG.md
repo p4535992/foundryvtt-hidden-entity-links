@@ -6,12 +6,13 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Histori
 
 ### Added
 
+- Added per-scene GM navigation stripes, player-specific navigation summaries and Foundry notifications that explain hidden entries and blocked scene links. Native scene changes and ownership stay intact.
 - Added per-player interface profiles, exemptions and a personal GM view. The editor detects controls on connected players, filters GM tools and shows a summary.
 - Added individual macro slots, optional panels, late toolbar buttons and GM stripes for hidden, explicitly visible and mixed states. Existing tab choices carry over.
 
 ### Changed
 
-- GM-only controls such as Stairways now show yellow and black stripes and a read-only shield in **My UI (GM)**. Striped rows use white labels on a darker background for readability.
+- GM-only controls such as Stairways now show yellow and black stripes and a read-only shield in **My UI (GM)**. Striped controls and scene names use semibold white text over a darker background.
 - The visibility editor now groups link replacement, minimum access and GM markers under Module. Both scene navigation filters are under Scenes. Saved world settings carry over.
 - Blocked links keep the original markup and title by default. Enable **Replace blocked links** to use the previous masking and plain text options. Optional libWrapper integration checks direct document link activations.
 - The visibility editor puts Secret, Link only and Standard first, groups entries by folder and shows which document types are enabled.

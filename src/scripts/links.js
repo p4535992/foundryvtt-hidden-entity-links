@@ -92,18 +92,26 @@ function guard(event) {
   if (!link || game.user.isGM || modeFor(link, new Map()) === "allow") return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (event.type === "click") blockedNotice();
+  if (event.type === "click")
+    blockedNotice(link.dataset.uuid?.startsWith("Scene.") && resolveDocument(link.dataset.uuid));
 }
 
-function blockedNotice() {
-  ui.notifications?.warn(game.i18n.localize(MODULE_ID + ".panel.blockedNotice"));
+function blockedNotice(target) {
+  let message = "blockedNotice";
+  if (target?.documentName === "Scene") {
+    const info = explainVisibility(target, game.user);
+    if (info.link === "text" && info.policy !== "text") message = "sceneMinimumLink";
+    else if (info.link === "mask" && (info.hidden || info.blockedBy)) message = "sceneSecretLink";
+    else message = "sceneBlockedLink";
+  }
+  ui.notifications?.warn(game.i18n.localize(MODULE_ID + ".panel." + message));
 }
 
 // Foundry 14's private TextEditor click listener delegates to this document method.
 // Other modules and detached windows can also call it without a click in the main DOM.
 function onDocumentLink(wrapped, ...args) {
   if (game.user.isGM || this.pack || linkPolicy(this, new Map()) === "allow") return wrapped(...args);
-  blockedNotice();
+  blockedNotice(this);
   return false;
 }
 

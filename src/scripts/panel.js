@@ -1,9 +1,18 @@
 import { controlEditor } from "./controls-panel.js";
+import { interfaceRules, interfaceView } from "./control-rules.js";
 import { MODULE_ID } from "./constants.js";
 import { renderGMMarker } from "./hidden-entity-links.js";
 import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
 import { presentation } from "./links.js";
-import { localRule, ruleContext, explainVisibility, resolveDocument, setting } from "./visibility.js";
+import {
+  localRule,
+  ruleContext,
+  explainVisibility,
+  navigationReason,
+  navigationRule,
+  resolveDocument,
+  setting,
+} from "./visibility.js";
 
 const prefix = MODULE_ID + ".panel.";
 const t = (key) => game.i18n.localize(prefix + key);
@@ -270,9 +279,15 @@ function playerSummary(draft, user, docs, doc, users) {
     `<div class="hel-status"><span>${icon(symbol)}${t(label)}</span><b class="${muted ? "hel-warn" : "hel-ok"}">${t(value)}</b></div>${source ? `<p>${source}</p>` : ""}`;
   const link = presentation(info.link, setting("replace-links", draft.options));
   const linkSource = info.link === "text" && info.policy !== "text" ? t("belowMinimum") : sources(info.linkSource);
+  let navigation = "";
+  if (doc.documentName === "Scene") {
+    const reason = navigationReason(doc, user, navigationRule(user, draft), interfaceView(interfaceRules(), user.id));
+    navigation = status("map", "navLabel", reason ? "hidden" : "visible", !!reason, reason && t(reason));
+  }
   return (
     head +
     `<section>${status("eye", "list", hidden ? "hidden" : "visible", hidden, reason)}
+    ${navigation}
     ${status("link", "link", link === "allow" ? "native" : link === "block" ? "blockedLabel" : link, link !== "allow", linkSource)}
     ${status("lock", "access", levels[level] ?? "noAccess", level <= 0)}
     </section>

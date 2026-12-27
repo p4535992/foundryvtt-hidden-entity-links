@@ -96,7 +96,30 @@
     outline: 1px solid $edge;
     outline-offset: -1px;
 }
+
+// Scene names start near the left edge. Panel rows have a leading icon.
+@mixin stripe-background($tint, $label-start) {
+    background-image:
+        linear-gradient(90deg, transparent, #101118db $label-start, #101118db calc(100% - 42px), transparent),
+        repeating-linear-gradient(135deg, #121117 0 6px, $tint 6px 12px) !important;
+}
+
+@mixin stripe-label {
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 1px 2px #000;
+}
+
 @each $state, $edge, $tint in ("striped", #ffd238, #54401a), ("mixed", #ff8686, #66232d), ("shown", #83c8ff, #173c60) {
+    #scene-navigation [data-hel-navigation="#{$state}"] {
+        box-shadow: inset 4px 0 $edge;
+        &:not(.#{ $module-id }-nav-compact) {
+            @include stripe-background($tint, 9px);
+            > .ellipsis {
+                @include stripe-label;
+            }
+        }
+    }
     .#{ $module-id }-#{$state},
     .application.hel-window .hel-panel .hel-bars [data-stripe="#{$state}"] {
         @include stripe-color($edge, $tint);
@@ -108,16 +131,11 @@
             outline: 2px solid #fff4d6;
         }
     }
-    // Keep the stripes strongest beside the icons and give the labels a quiet background.
     .application.hel-window .hel-panel .hel-grid.hel-bars :is(.hel-tool, .hel-scope)[data-stripe="#{$state}"] {
-        background-image:
-            linear-gradient(90deg, transparent, #101118db 42px, #101118db calc(100% - 42px), transparent),
-            repeating-linear-gradient(135deg, #121117 0 6px, $tint 6px 12px) !important;
+        @include stripe-background($tint, 42px);
         opacity: 1;
         span {
-            color: #fff;
-            font-weight: 600;
-            text-shadow: 0 1px 2px #000;
+            @include stripe-label;
         }
         em {
             color: #f3f4fa;

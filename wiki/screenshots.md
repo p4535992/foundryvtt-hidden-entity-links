@@ -10,6 +10,12 @@ The panel previews the marker before you save. The right-hand journal directory 
 
 [See the sidebar up close](images/v14/gm-sidebar.png) · [Watch the tutorials](tutorials.md)
 
+## Scene navigation
+
+![GM scene navigation with yellow, red and blue stripes](images/v14/scene-navigation-gm.png)
+
+**Hidden vault** is hidden from every player's bar. **North gate** appears for one player and is missing for another because of native ownership. **Market square** is explicitly shown to everyone. Select a marked scene to view it normally. For a hidden or mixed entry a [Foundry notification](configuration.md#scenes-and-navigation) explains who is missing the entry and why.
+
 ## Player interface
 
 Choose the player in **Configure for**. **Summary** lists what the current draft hides and allows. The two columns describe the module's choices. Other modules and native permissions still determine whether the player can use each control.

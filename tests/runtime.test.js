@@ -5,7 +5,14 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runBuild } from "../build/build.js";
-import { explainVisibility, hideNavigation, markerKind, ruleContext } from "../src/scripts/visibility.js";
+import {
+  explainVisibility,
+  hideNavigation,
+  markerKind,
+  navigationRule,
+  navigationSummary,
+  ruleContext,
+} from "../src/scripts/visibility.js";
 import { modeFor } from "../src/scripts/links.js";
 import { MODULE_ID } from "../src/scripts/constants.js";
 import { HiddenEntityLinkPermissions } from "../src/scripts/hidden-entity-link-models.js";
@@ -495,6 +502,45 @@ test("scene navigation respects its own switches and leaves scene data untouched
   flag = true;
   assert.equal(hideNavigation(scene, player), true);
   assert.equal(hideNavigation(scene, gm), false);
+  const first = { id: "p1", name: "One", active: true };
+  const second = { id: "p2", name: "Two", active: false };
+  globalThis.game.user = gm;
+  globalThis.game.users = { contents: [gm, first, second] };
+  const entry = Object.freeze({
+    ...scene,
+    documentName: "Scene",
+    id: "test",
+    testUserPermission: (user, level) => (user === first ? 2 : 1) >= level,
+  });
+  const status = (doc = entry) => navigationSummary(navigationRule())(doc);
+  assert.equal(status().stripe, "striped");
+  assert.deepEqual(status().reasons.get("navRule"), ["One", "Two"]);
+  flag = false;
+  assert.equal(status().stripe, "shown");
+  values.set("interface-rules", { p2: { hide: ["ui/navigation"] } });
+  assert.equal(status().stripe, "mixed");
+  assert.deepEqual(status().reasons.get("navBar"), ["Two"]);
+  values.set("interface-rules", { p2: { hide: ["ui/navigation"], exempt: true } });
+  assert.equal(status().stripe, "shown");
+  flag = undefined;
+  values.set("level-permission-scenes-nav", HiddenEntityLinkPermissions.ONLY_OBSERVER);
+  assert.equal(status().stripe, "mixed");
+  assert.deepEqual(status().reasons.get("navFilter"), ["One"]);
+  values.set("level-permission-scenes-nav", HiddenEntityLinkPermissions.EMPTY);
+  assert.equal(status().stripe, "");
+  const restricted = { ...entry, testUserPermission: (u) => u === second };
+  assert.deepEqual(status(restricted).reasons.get("navAccess"), ["One"]);
+  assert.equal(status({ ...restricted, active: true }).stripe, "");
+  first.viewedScene = entry.id;
+  assert.equal(status(restricted).stripe, "");
+  assert.equal(status({ ...entry, navigation: false }).stripe, "mixed");
+  values.set("rules", { Scene: { list: "hide", link: "allow" } });
+  assert.equal(status().stripe, "striped");
+  assert.equal(explainVisibility(entry, first).link, "allow");
+  values.set("hide-scenes-nav", false);
+  assert.equal(status().stripe, "");
+  assert.equal(hideNavigation(entry, first), false);
+  assert.equal(explainVisibility(entry, first).hidden, true);
   values.set("hide-scenes", false);
   assert.equal(hideNavigation(scene, player), false);
 });

@@ -31,10 +31,11 @@ function refresh(app, apply) {
 
 function refreshDirectory(type, changes) {
   const directory = game.collections.get(type)?.directory;
-  if (!directory) return;
   const apply = changes ? (_app, html) => updateDirectoryRows(type, html, changes) : renderDirectory;
-  refresh(directory, apply);
-  refresh(ui.sidebar?.popouts?.[directory.tabName], apply);
+  if (directory) {
+    refresh(directory, apply);
+    refresh(ui.sidebar?.popouts?.[directory.tabName], apply);
+  }
   if (type === "Scene") {
     const allScenes = !changes || [...changes.values()].some((d) => d.documentName === "Folder");
     refresh(ui.nav, (app, html) => renderNavigation(app, html, allScenes ? null : changes));
@@ -66,8 +67,10 @@ function refreshPlaylists() {
 
 function refreshSetting(key) {
   if (!game.ready) return;
-  if (["hidden-controls", "interface-rules", "personal-controls", "hide-camera"].includes(key))
+  if (["hidden-controls", "interface-rules", "personal-controls", "hide-camera"].includes(key)) {
+    if (game.user.isGM && (key === "hidden-controls" || key === "interface-rules")) refresh(ui.nav, renderNavigation);
     return refreshControls();
+  }
   if (key === "replace-links") updatePresentation();
   if (
     key === "rules" ||
@@ -107,7 +110,10 @@ Hooks.once("init", () => {
   });
   for (const hook of ["createUser", "deleteUser", "updateUser"])
     Hooks.on(hook, (_user, data) => {
-      if (game.ready && (hook !== "updateUser" || "role" in data)) refreshControls();
+      if (!game.ready) return;
+      const membership = hook !== "updateUser" || "role" in data;
+      if (membership) refreshControls();
+      if (game.user.isGM && (membership || "name" in data)) refresh(ui.nav, renderNavigation);
     });
   game.modules.get(MODULE_ID).api = api;
   registerContextMenus();
@@ -132,7 +138,11 @@ Hooks.once("init", () => {
   // Foundry broadcasts document updates to connected clients. Flag changes alone need not redraw a directory.
   for (const type of [...Object.keys(directories), "Folder", "JournalEntryPage"]) {
     Hooks.on("update" + type, (doc, changes) => {
-      if (doc.pack || !(changes.flags?.[MODULE_ID] || changes.ownership || "folder" in changes)) return;
+      if (doc.pack) return;
+      if (!(changes.flags?.[MODULE_ID] || changes.ownership || "folder" in changes)) {
+        if (type === "Scene" && ("navigation" in changes || "active" in changes)) refresh(ui.nav, renderNavigation);
+        return;
+      }
       refreshLinks(type === "Folder" ? undefined : doc.uuid);
       if (doc.parent) return;
       if (type === "Folder") queueDirectory(doc.type, doc);

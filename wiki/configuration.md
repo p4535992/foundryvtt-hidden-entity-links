@@ -93,6 +93,12 @@ For a merchant, choose **ONLY LIMITED** if you want to hide just that ownership 
 
 Enable the **Scenes** document type in the editor to use **Hide entity** and **Show entity** in the Scenes directory. Enable **Apply visibility to scene navigation** to apply those overrides to the navigation bar too. The GM keeps the scene controls. Players see only the entries their Foundry permissions and the module rules allow.
 
+On the GM's navigation bar, yellow and black means the scene is absent from every player's bar. Red and black means only some players see it. Blue and black marks an explicit **Show** rule when everyone can see the entry. A scene that follows normal Foundry visibility keeps its usual appearance. These colors describe the bar. The directory badge describes the document and its links.
+
+Hover over a scene name to see who is missing the entry and why. Clicking a yellow or red scene also shows a Foundry notification to the GM and continues the normal scene change. The editor's **In navigation** line checks one player's profile, the scene rules and Foundry's own navigation conditions. The active scene and the scene a player is viewing can appear even when their usual navigation entry would be unavailable.
+
+**Link only** keeps a normal link available subject to Foundry access and the configured link minimum. **Secret** blocks the link and optionally masks it. A blocked link to a scene explains why without giving away the scene name. Neither choice intercepts a direct scene change, a GM pulling a player to a scene or a macro opening a sheet directly. Foundry determines what a scene link opens, which can include a linked journal.
+
 In **Scenes → Type defaults**, **Hide in navigation for** filters navigation entries by ownership. **Use navigation name for** selects who sees the alternate name. Leave this filter unset to preserve the normal player label. Outside the selected levels, players see the real scene name. Use safe names if the title might reveal a spoiler.
 
 [See the scene filters in English](images/v14/scene-filters.png) · [Italiano](images/v14/scene-filters_it.png)

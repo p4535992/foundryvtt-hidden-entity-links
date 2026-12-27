@@ -1,4 +1,4 @@
-import { tabHidden } from "./control-rules.js";
+import { interfaceRules, interfaceView, tabHidden } from "./control-rules.js";
 import { MODULE_ID } from "./constants.js";
 import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
 
@@ -193,27 +193,73 @@ export function explainVisibility(
     policy,
   };
 }
-/** Read the navigation options once for the current player. */
-export function navigationRule(user) {
-  if (user.isGM || !setting("hide-scenes")) return null;
+/** Share one scene context across the navigation rows and all players in this render. */
+export function navigationRule(user, draft) {
+  if (user?.isGM) return null;
+  const context = ruleContext("Scene", draft);
+  if (!context) return null;
   return {
-    context: ruleContext("Scene"),
-    overrides: setting("hide-scenes-nav"),
-    filter: setting("level-permission-scenes-nav"),
+    context,
+    overrides: draft?.type === "Scene" ? draft.navigation : setting("hide-scenes-nav"),
+    filter: setting("level-permission-scenes-nav", draft?.options),
   };
 }
 
-/** The navigation filter also applies to scenes without a directory override. */
-export function hideNavigation(scene, user, rule = navigationRule(user)) {
-  if (!rule) return false;
+function navigationFilter(scene, user, rule) {
+  if (!rule) return null;
   if (rule.overrides) {
-    if (rule.context?.inherit(scene.folder).blocker) return true;
-    const override = scene.getFlag(MODULE_ID, "hidden");
-    if (typeof override === "boolean") return override;
-    const list = rule.context?.inherit(scene.folder).list;
-    if (list) return list === "hide";
+    const path = rule.context.inherit(scene.folder);
+    if (path.blocker) return "navFolder";
+    const override = directOverride(scene, rule.context);
+    if (typeof override === "boolean") return override ? "navRule" : null;
+    if (path.list) return path.list === "hide" ? "navRule" : null;
   }
-  return matchesFilter(scene, user, rule.filter);
+  if (!user && rule.filter !== Filter.OWNER) return null;
+  return matchesFilter(scene, user, rule.filter) ? "navFilter" : null;
+}
+
+/** Only apply the module's filter to rows Foundry has already rendered for the player. */
+export function hideNavigation(scene, user, rule = navigationRule(user)) {
+  return !user.isGM && !!navigationFilter(scene, user, rule);
+}
+
+/** Describe a player's route through the bar, independently of links and scene entry. */
+export function navigationReason(scene, user, rule, view) {
+  if (view.hides("ui/navigation") || view.hides("ui/navigation/scenes")) return "navBar";
+  const reason = navigationFilter(scene, user, rule);
+  if (reason) return reason;
+  // Foundry also lists the active scene and the scene currently viewed by that user.
+  if (scene.active || (user.active && user.viewedScene === scene.id)) return null;
+  if (!scene.navigation) return "navOff";
+  if (!scene.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED)) return "navAccess";
+  return null;
+}
+
+/** Resolve the GM's per-scene indication. Never use the GM's own visibility as a player's. */
+export function navigationSummary(rule) {
+  const rules = interfaceRules();
+  const players = rules.players.map((user) => ({ user, view: interfaceView(rules, user.id) }));
+  return (scene) => {
+    const reasons = new Map();
+    if (!players.length) {
+      const reason = navigationFilter(scene, null, rule);
+      if (reason) reasons.set(reason, []);
+      return { stripe: reason ? "striped" : "", reasons };
+    }
+    let hidden = 0;
+    for (const { user, view } of players) {
+      const reason = navigationReason(scene, user, rule, view);
+      if (!reason) continue;
+      hidden++;
+      if (!reasons.has(reason)) reasons.set(reason, []);
+      reasons.get(reason).push(user.name);
+    }
+    const explicit =
+      rule.overrides &&
+      (directOverride(scene, rule.context) === false || rule.context.inherit(scene.folder).list === "show");
+    const stripe = hidden ? (hidden === players.length ? "striped" : "mixed") : explicit ? "shown" : "";
+    return { stripe, reasons };
+  };
 }
 
 /** Resolve UUIDs synchronously. Invalid or unavailable links may be present in rich text. */

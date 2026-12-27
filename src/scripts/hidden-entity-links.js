@@ -8,6 +8,7 @@ import {
   hideNavigation,
   matchesFilter,
   navigationRule,
+  navigationSummary,
   setting,
 } from "./visibility.js";
 
@@ -171,10 +172,55 @@ export class HiddenEntityLinks {
   }
 }
 
+const navigationHints = new WeakMap();
+const navText = (key) => game.i18n.localize(MODULE_ID + ".panel." + key);
+
+function describeNavigation(scene, summary, context) {
+  const { stripe, reasons } = summary(scene);
+  const lines = [];
+  for (const [reason, names] of reasons) {
+    let key = reason;
+    if (reason === "navRule") {
+      const kind = markerKind(scene, context);
+      if (kind === "secret") key = "navSecret";
+      if (kind === "merchant") key = "navLinkOnly";
+    }
+    lines.push([navText(key), ...names].join(" · "));
+  }
+  return { stripe, hint: lines.join("\n") || navText("navVisible") };
+}
+
+function markNavigation(row, label, status, compact) {
+  const previous = navigationHints.get(row);
+  if (!status && !previous) return;
+  if (status?.stripe) row.dataset.helNavigation = status.stripe;
+  else delete row.dataset.helNavigation;
+  row.classList.toggle(MODULE_ID + "-nav-compact", !!status?.stripe && compact);
+  if (previous?.label && previous.label.title === previous.hint) previous.label.removeAttribute("title");
+  if (status) {
+    const target = label && !label.title ? label : null;
+    if (target) target.title = status.hint;
+    navigationHints.set(row, { ...status, label: target });
+  } else navigationHints.delete(row);
+}
+
+// Inform the GM on a deliberate navigation click. Never cancel the event or call Scene.view ourselves.
+function onSceneClick(event) {
+  if (!game.user.isGM) return;
+  const row = event.target.closest?.('[data-action="viewScene"][data-scene-id]');
+  const status = navigationHints.get(row);
+  if (status?.stripe === "striped" || status?.stripe === "mixed") {
+    ui.notifications?.warn(foundry.utils.escapeHTML(status.hint), { console: false });
+  }
+}
+
 /** Filter the scene list without ever editing navigation or ownership on the Scene document. */
 export function renderNavigation(_app, html, changes) {
-  const rule = navigationRule(game.user);
-  const enabled = setting("hide-scenes");
+  const rule = navigationRule();
+  const summary = game.user.isGM && rule ? navigationSummary(rule) : null;
+  const compact = summary && setting("no-background-only-symbol");
+  if (summary) html.addEventListener("click", onSceneClick, true);
+  else html.removeEventListener("click", onSceneClick, true);
   const filter = setting("level-permission-scenes-nav-name");
   for (const row of html.querySelectorAll("[data-scene-id]")) {
     if (changes && !changes.has(row.dataset.sceneId)) continue;
@@ -183,7 +229,9 @@ export function renderNavigation(_app, html, changes) {
     row.classList.toggle(hidden, hideNavigation(scene, game.user, rule));
     if (row.dataset.action !== "viewScene") continue;
     const label = row.querySelector(".ellipsis");
-    const realName = enabled && (game.user.isGM || (filter && !matchesFilter(scene, game.user, filter)));
+    if (summary || navigationHints.has(row))
+      markNavigation(row, label, summary && describeNavigation(scene, summary, rule.context), compact);
+    const realName = rule && (game.user.isGM || (filter && !matchesFilter(scene, game.user, filter)));
     if (!label) continue;
     if (realName) {
       label.dataset.helOriginalName ??= label.textContent;
