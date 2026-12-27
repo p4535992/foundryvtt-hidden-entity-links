@@ -1,0 +1,186 @@
+{
+  "hidden-entity-links": {
+    "setting": {
+      "hide-actors": {
+        "name": "Enable/disable the hidden functionality globally for Actors",
+        "hint": "If enabled and you are not a GM, users will not see hidden actors in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-actors": {
+        "name": "Set level permission actors to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-items": {
+        "name": "Enable/disable the hidden functionality globally for Items",
+        "hint": "If enabled and you are not a GM, users will not see hidden items in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-items": {
+        "name": "Set level permission items to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-journals": {
+        "name": "Enable/disable the hidden functionality globally for Journal Entries",
+        "hint": "If enabled and you are not a GM, users will not see hidden journals in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-journals": {
+        "name": "Set level permission journals to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-rolltables": {
+        "name": "Enable/disable the hidden functionality globally for Roll Tables",
+        "hint": "If enabled and you are not a GM, users will not see hidden roll tables in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-rolltables": {
+        "name": "Set level permission rolltables to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-cards": {
+        "name": "Enable/disable the hidden functionality globally for Cards",
+        "hint": "If enabled and you are not a GM, users will not see hidden cards in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-cards": {
+        "name": "Set level permission cards to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-scenes": {
+        "name": "Enable/disable the hidden functionality globally for Scenes",
+        "hint": "If enabled and you are not a GM, users will not see hidden scenes in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+      },
+      "level-permission-scenes": {
+        "name": "Set level permission scenes to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "hide-scenes-nav": {
+        "name": "Enable/disable the hidden functionality globally for Scenes on navigation bar",
+        "hint": "If enabled and you are not a GM, and the setting 'Hide Scenes' is enabled too, users will not see hidden scenes in the navigation bar and the permission on the scene wil be limited only to GM"
+      },
+      "level-permission-scenes-nav": {
+        "name": "Navigation Bar Minimum Permission",
+        "hint": "Set a minimum role for the navigation bar to appear. Note that this does not hide the Navbar or scene name while the page is loading. Default is 'Always show Navbar'."
+      },
+      "level-permission-scenes-nav-name": {
+        "name": "Navigation Name Maximum Permission",
+        "hint": "Permissions above which the navbar will always show the real name of the scene, instead of the 'Navigation Name' configured in the Scene settings. This is useful to avoid spoilers, while still allowing the GM to distinguish between scenes. For example, the players might just see 'City', but the GM sees 'City (before attack)', 'City (during attack)' and 'City (after attack)'. Default is 'Empty'."
+      },
+      "no-background-only-symbol": {
+        "name": "Disable the background just add the symbol image",
+        "hint": "If enable the background of the entity is no more colored, will just add the symbol image like in the default scene directory, can be useful for compatibility with others modules"
+      },
+      "disguise-unreachable-links": {
+        "name": "Disguise unreachable links for all non GM player",
+        "hint": "When displaying journal entries or actors to players, if the linked document is not reachable then the special link presentation will be replaced by just the normal text. Thus players will not realise that there is another document to which they don't have access. By accessible, we mean that the player has at least LIMITED permission on that document"
+      },
+      "level-permission-disguise-unreachable-links": {
+        "name": "Set level permission to show the referenced link on the javascript editor of foundry to hide for non GM user",
+        "hint": "This property hide all the referenced link on the javascript editor for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+      },
+      "add-css-unhideshow": {
+        "name": "Add css style to all the entity are not in the 'hide state' or the 'show state'",
+        "hint": "If enable this setting enable the css background/image to all the entities on the sidebars"
+      },
+      "level-permission": {
+        "name": "Set level permission to hide for non GM user",
+        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting.",
+        "empty": "-",
+        "none": "NONE",
+        "observer": "OBSERVER",
+        "limited": "LIMITED",
+        "owner": "OWNER",
+        "default": "DEFAULT",
+        "onlyobserver": "ONLY OBSERVER",
+        "onlylimited": "ONLY LIMITED"
+      },
+      "disable-voices": {
+        "name": "Disable voice from the right click context entities and folders",
+        "hint": "Someone can find the permission manager just enough for their use, this setting let you the possibility to disable the voice feature. ATTENTION: It will not reset already esisting entities"
+      },
+      "hidechat": {
+        "name": "Hidden Chat Directory",
+        "hint": " "
+      },
+      "hidecombat": {
+        "name": "Hidden Combat Tracker Directory",
+        "hint": " "
+      },
+      "hidescenes": {
+        "name": "Hidden Scenes Directory",
+        "hint": " "
+      },
+      "hideactors": {
+        "name": "Hidden Actors Directory",
+        "hint": " "
+      },
+      "hideitems": {
+        "name": "Hidden Items Directory",
+        "hint": " "
+      },
+      "hidejournal": {
+        "name": "Hidden Journal Directory",
+        "hint": " "
+      },
+      "hidetables": {
+        "name": "Hidden Tables Directory",
+        "hint": " "
+      },
+      "hidecards": {
+        "name": "Hidden Cards Directory",
+        "hint": " "
+      },
+      "hideplaylists": {
+        "name": "Hidden Playlists Directory",
+        "hint": " "
+      },
+      "hidecompendium": {
+        "name": "Hidden Compendiums Directory",
+        "hint": " "
+      },
+      "hidesettings": {
+        "name": "Hidden Settings Directory",
+        "hint": "Not recommended"
+      },
+      "specificFolderActorsOnPlayerList": {
+        "name": "Specific folder actors on player list",
+        "hint": "In the list of actors to associate with the user, limit the selection to only those actors for which the user has permissions in this specific folder."
+      },
+      "reset": {
+        "name": "Reset settings to default",
+        "label": "Reset Settings To Default",
+        "hint": "This will reset all of the settings of back to the active game system's default."
+      },
+      "debug": {
+        "name": "Enable debugging",
+        "label": "Prints debug messages to the console",
+        "hint": " "
+      },
+      "hide-soundtracks": {
+        "name": "Enable/disable the hidden functionality globally for Soundtracks",
+        "hint": "If enabled and you are not a GM, users will not see the soundtrack name and the playlist controlls"
+      }
+    },
+    "label": {
+      "hide-entity": "Hide entity",
+      "unhide-entity": "Unhide/Unshow entity",
+      "show-entity": "Show entity",
+      "hide-folder": "Hide all entities on this folder",
+      "unhide-folder": "Unhide/Unshow all entities on this folder",
+      "show-folder": "Show all entities on this folder",
+      "hide-folder-only": "Hide this folder",
+      "unhide-folder-only": "Unhide this folder",
+      "tableTextHiddenTable": "Hidden Table"
+    },
+    "dialogs": {
+      "resetsettings": {
+        "title": "Reset Module Settings",
+        "content": "Are you sure you want to reset all of the module settings to the current system's defaults? <strong>THIS CANNOT BE UNDONE!</strong>",
+        "confirm": "Reset Module Settings",
+        "cancel": "Cancel"
+      },
+      "compendiumpermissions": {
+        "AllPlayers": "All Players",
+        "CanAccess": "Can Access",
+        "Default": "Default",
+        "HeaderText": "Configure access to this compendium, choosing to allow All Users to see it in the Compendium list, or this on a per User basis.  Note that a Compendium's Visibility overrides this - a compendium that you have set to not be visible will always be hidden to Users.",
+        "Hidden": "Hidden"
+      }
+    }
+  }
+}

@@ -1,44 +1,33 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: "[BUG]"
+about: Report a visibility, styling or integration problem
+title: "[BUG] "
 labels: bug
 assignees: ''
-
 ---
 
-**Module Version:** v0.0.0
+### Describe the bug
 
-**Before open any issue**
+What did the GM see? What did the player see?
 
-1) Enable the module setting _"Enable debugging"_
-2) Click F12 go to the _console_ tab 
-3) make the test you want and replicate the error
-4) Go to the tab console open on point 2) and just right click and click 'Save as' and 'Save' or send a screenshot of the exception on the console.
-5) Attach the text file on the github issue with all the logs related tot he module, or send a screenshot of the messages on the console.
+### Context
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+- Foundry version and game system version
+- Hidden Entity Links, libWrapper and socketlib versions
+- Browser and hosting environment
+- Document type, player ownership, folder and explicit Hide or Show overrides
+- Relevant module settings and any other active modules
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+### Steps to reproduce
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+1. Describe the starting permissions and settings.
+2. Describe the action that triggers the problem.
+3. Check what happens on both clients.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+### Expected behavior
 
-**Browser:**
- - 
+What should have happened?
 
-**Foundry Version:** 
+### Screenshots and diagnostics
 
-**Game System:** 
-
-**Additional context**
-Add any other context (like other modules installed) about the problem here.
+For styling issues, include a screenshot and the active theme. For errors, enable **Enable debugging**, reproduce the problem and copy relevant messages from the browser console (F12). Remove private world data before posting.

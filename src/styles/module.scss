@@ -1,0 +1,120 @@
+.#{$module-id} {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.2),
+        rgba(0, 0, 0, 0.2) 10px,
+        rgba(255, 255, 0, 0.2) 10px,
+        rgba(255, 255, 0, 0.2) 20px
+    ) !important;
+}
+
+.#{$module-id}-show {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.2),
+        rgba(0, 0, 0, 0.2) 10px,
+        rgba(28, 189, 233, 0.2) 10px,
+        rgba(28, 189, 233, 0.2) 20px
+    ) !important;
+}
+
+.#{$module-id}-unhideshow {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.2),
+        rgba(0, 0, 0, 0.2) 10px,
+        rgba(233, 103, 28, 0.2) 10px,
+        rgba(233, 103, 28, 0.2) 20px
+    ) !important;
+}
+
+.#{$module-id}-scene {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 1),
+        rgba(0, 0, 0, 1) 10px,
+        rgba(255, 255, 0, 1) 10px,
+        rgba(255, 255, 0, 1) 20px
+    ) !important;
+    max-width: max-content;
+    margin: auto 5px;
+    /* line-height: initial; */
+    display: block ruby;
+    height: 100%;
+}
+
+.#{$module-id}-scene-show {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 1),
+        rgba(0, 0, 0, 1) 10px,
+        rgba(28, 189, 233, 1) 10px,
+        rgba(28, 189, 233, 1) 20px
+    ) !important;
+    max-width: max-content;
+    margin: auto 5px;
+    /* line-height: initial; */
+    display: block ruby;
+    height: 100%;
+}
+
+.#{$module-id}-scene-unhideshow {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 1),
+        rgba(0, 0, 0, 1) 10px,
+        rgb(233, 103, 28, 1) 10px,
+        rgba(233, 103, 28, 1) 20px
+    ) !important;
+    max-width: max-content;
+    margin: auto 5px;
+    /* line-height: initial; */
+    display: block ruby;
+    height: 100%;
+}
+
+.#{$module-id}-scene .fa-lightbulb,
+.#{$module-id}-scene .fa-low-vision,
+.#{$module-id}-scene-show .fa-lightbulb,
+.#{$module-id}-scene-show .fa-low-vision,
+.#{$module-id}-scene-unhideshow .fa-lightbulb,
+.#{$module-id}-scene-unhideshow .fa-low-vision {
+    color: transparent;
+    text-shadow: 0 0 8px transparent;
+}
+
+:root {
+    --#{$module-id}-Hidden: initial;
+    --#{$module-id}-Display: block;
+    --#{$module-id}-Flex: flex;
+}
+
+#currently-playing .playlist-sounds .sound > .sound-name {
+    display: var(--#{$module-id}-Display);
+}
+
+#currently-playing .playlist-sounds .sound > .sound-controls {
+    display: var(--#{$module-id}-Flex);
+}
+#currently-playing .playlist-sounds .sound .sound-playback .sound-control {
+    display: var(--#{$module-id}-Display);
+}
+
+#playlists .directory-list {
+    display: var(--#{$module-id}-Display);
+}
+
+.#{$module-id}-only-folder {
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 1),
+        rgba(0, 0, 0, 1) 10px,
+        rgba(255, 255, 0, 1) 10px,
+        rgba(255, 255, 0, 1) 20px
+    ) !important;
+    max-width: max-content;
+    margin: auto 5px;
+    /* line-height: initial; */
+    display: block ruby;
+    height: 100%;
+}

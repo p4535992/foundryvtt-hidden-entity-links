@@ -1,0 +1,69 @@
+# Development
+
+Hidden Entity Links uses JavaScript ES modules, Sass and Vite. The build tools come from the [JavaScript module template](https://github.com/p4535992/foundryvtt-module-template/tree/1292b7d9f6fead06de96a2bff86fb58a23d70830). The module targets Foundry VTT 12 and keeps its existing libWrapper and socketlib integrations.
+
+## Local setup
+
+Use Node.js **24.24.0** from [.nvmrc](../.nvmrc) and **npm 11.21.3** from [package.json](../package.json). Clone outside the Foundry data directory. From the repository root, run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+The first command installs the locked dependencies. In a local Git clone it also enables the Prettier pre-commit hook unless a custom hook path is configured. If an earlier installation still points to the retired Husky directory, check `git config --get core.hooksPath` and switch that local setting with `git config --local core.hooksPath .githooks`. The second builds `dist/hidden-entity-links/`. If you have an older flat `dist/` directory, keep the old output separate from the new module directory.
+
+1. Copy [foundryconfig.example.json](../foundryconfig.example.json) to `foundryconfig.json`. This local file is ignored by Git.
+2. Point `dataPath` at the **Data** directory containing `modules/`. Set `foundryUrl` and `vitePort` for the local proxy. For the optional launcher, configure the Foundry 12 profile with the installed Node entry point or a desktop `executable`. You can set a separate `executable` for the Foundry server.
+3. Run `npm run link` to link the build into `Data/modules/hidden-entity-links`. On Windows this creates a junction. The command refuses to overwrite a real installation. Use a separate test data directory if the module is already installed.
+4. Launch Foundry normally or run `npm run foundry -- --version 12` with a configured profile. Enable libWrapper, socketlib and Hidden Entity Links in a test world.
+
+In Windows PowerShell, use `npm.cmd` for commands with a `--` argument separator so the options reach the Node script.
+
+## Development commands
+
+| Command          | Purpose                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`    | Build once with source maps.                                                                      |
+| `npm run watch`  | Rebuild on changes. Reload Foundry after changes.                                                 |
+| `npm run hot`    | Start the local Vite proxy for a running Foundry server. The default is `http://127.0.0.1:30001`. |
+| `npm run build`  | Build an installable production module.                                                           |
+| `npm run clean`  | Clean managed output and preserve development compendiums.                                        |
+| `npm run format` | Format the project with Prettier.                                                                 |
+| `npm run check`  | Run the [automated verification steps](verification.md#automated-checks).                         |
+| `npm run docs`   | Generate the local TypeDoc reference in `.generated/reference/`.                                  |
+
+See the [build tools reference](../build/README.md) for the other commands. The module currently has no compendium packs.
+
+## Project layout
+
+| Path                                           | Purpose                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `src/module.json`                              | Foundry manifest with compatibility, dependencies and resource paths           |
+| `src/module.js`                                | Stylesheet import, lifecycle hooks, context menus and libWrapper registrations |
+| `src/scripts/api.js`                           | Document visibility checks and sidebar refreshes                               |
+| `src/scripts/hidden-entity-links.js`           | Rendered directory, folder and sheet changes                                   |
+| `src/scripts/hidden-entity-link-models.js`     | Flag names, filter values and visibility states                                |
+| `src/scripts/settings.js`                      | World settings, client diagnostics and reset dialog                            |
+| `src/scripts/socket/module-socket.js`          | socketlib registration and directory refresh handler                           |
+| `src/scripts/logger.js` and `src/scripts/lib/` | Diagnostics and document helpers                                               |
+| `src/styles/module.scss`                       | Sass compiled to `styles/module.css` using the injected `$module-id`           |
+| `src/lang/en.json`                             | English translations copied to `lang/en.json`                                  |
+| `build/` and `tests/`                          | Development scripts and Node test suites                                       |
+| `wiki/` and `wiki/images/`                     | Versioned guides and screenshots                                               |
+
+Use lowercase names with hyphens between words for source files. Keep relative JavaScript imports explicit, including the `.js` extension. Avoid spaces in asset names. The installed module contains runtime files only. Repository guides, source maps and build utilities stay out of the release ZIP.
+
+## Module identity
+
+Keep the ID, title and version in [the manifest](../src/module.json) and [the exported constants](../src/scripts/constants.js) synchronized. The package name and version must also agree. Refresh `package-lock.json` with `npm install --package-lock-only` after a metadata change. Keep the module ID stable so existing world settings and document flags remain accessible.
+
+Each `src/lang/*.json` file has a single root key, `hidden-entity-links`. Nest the existing segments below it. For example, the **Hide entity** label resolves as `hidden-entity-links.label.hide-entity`.
+
+## README guidelines
+
+Write the [README](../README.md) in English for GMs and players. Include supported Foundry versions, required modules, a working installation link, an example, support, credits and license information. Keep build commands, file conventions and release instructions in the wiki. Record actual releases in [CHANGELOG.md](../CHANGELOG.md).
+
+## Tracking template updates
+
+`npm run upstream:check -- --offline` validates the baseline in [upstream.json](../upstream.json). Run `npm run upstream:check` to compare the tracked build and workflow files with the template's `main` branch through GitHub. Review differences before importing them. Update the recorded upstream Git blob IDs and action pins only for revisions you reviewed. Keep module-specific tests and the Foundry 12 runtime intact.

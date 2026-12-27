@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "repository": "p4535992/foundryvtt-module-template",
+  "ref": "main",
+  "reviewedOn": "2026-12-27",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "gitBlobSha": "a9ed98dd10a5da1e1d01c6d3149c5d4b68726d64"
+    },
+    {
+      "path": ".gitattributes",
+      "gitBlobSha": "513aefdda502539f62ea5c7c6e1f2235a1779bc4"
+    },
+    {
+      "path": ".githooks/pre-commit",
+      "gitBlobSha": "85fe2f82778b9f92d0d5a1b5832d8cb43895e72c"
+    },
+    {
+      "path": ".github/RELEASE_TEMPLATE.md",
+      "gitBlobSha": "a8050627c7eac5263130193b4e10373a56027c73"
+    },
+    {
+      "path": ".github/workflows/check.yml",
+      "gitBlobSha": "fd14372c39b26a9421d139e5020a525710c8487c"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "gitBlobSha": "2632a6bb393a592902afab067c8654b9faf45edd"
+    },
+    {
+      "path": ".gitignore",
+      "gitBlobSha": "17ef16e8e4219237ada15be8e3dd16cc5ca9b3e4"
+    },
+    {
+      "path": ".nvmrc",
+      "gitBlobSha": "2d13ceba3e92f0d4432fd5d9516f1702dc65a57e"
+    },
+    {
+      "path": ".prettierignore",
+      "gitBlobSha": "6a8e9aa4368e7806539179b732530f0106a0f0a6"
+    },
+    {
+      "path": ".prettierrc.json",
+      "gitBlobSha": "c3c040ce887e69786f081b4fd3ac7dc124e1d229"
+    },
+    {
+      "path": "build/README.md",
+      "gitBlobSha": "a8fe5fcf421e3c9df352e3df7bdadfdd1a9b43b0"
+    },
+    {
+      "path": "build/build.js",
+      "gitBlobSha": "90c71eabf4321c2ccc64174e49b15cacaf717c11"
+    },
+    {
+      "path": "build/check-dist.js",
+      "gitBlobSha": "e9339ef692cdae1e5312dec9d939e5eb0182a275"
+    },
+    {
+      "path": "build/check-source.js",
+      "gitBlobSha": "17ffe66381c651d16fae803c72d5313b1a72fa10"
+    },
+    {
+      "path": "build/clean.js",
+      "gitBlobSha": "fb1613a5268d1557b44ee208833e99888725715a"
+    },
+    {
+      "path": "build/config.js",
+      "gitBlobSha": "e369f2fb76250f2b8c2f4d9eee711b100ac47aeb"
+    },
+    {
+      "path": "build/foundry.js",
+      "gitBlobSha": "867e22155f2edc700b4f2d170afe08bfe6efcad4"
+    },
+    {
+      "path": "build/identity.js",
+      "gitBlobSha": "57d0a5b2e9beee3b8621e8081348c3b8d78bdf25"
+    },
+    {
+      "path": "build/install-git-hooks.js",
+      "gitBlobSha": "e69d482318f05d12a4f0d2edc74bb3257f1e9397"
+    },
+    {
+      "path": "build/link.js",
+      "gitBlobSha": "8b722524f6a4ef7bbe643954a2b564dac4eced0c"
+    },
+    {
+      "path": "build/packs.js",
+      "gitBlobSha": "4176e73c2ca75e97868bf61cb03b25403cbd2e10"
+    },
+    {
+      "path": "build/publish-release.js",
+      "gitBlobSha": "f0fc29c2ed31be5fa37f874787a89b8a0f2851fd"
+    },
+    {
+      "path": "build/release.js",
+      "gitBlobSha": "6cef5333d852d08ec8b72071551ad08182ce814b"
+    },
+    {
+      "path": "build/types.js",
+      "gitBlobSha": "fcc3e3c60d45ce9efe1ab6f504a9cdbf1436afa0"
+    },
+    {
+      "path": "build/upstream.js",
+      "gitBlobSha": "5be7b61a92ed9db42981c4077ae7a6c23d3bf463"
+    },
+    {
+      "path": "build/verify-package.js",
+      "gitBlobSha": "3d31d52a50bcfff26e275e189eec9d6d4613cf4a"
+    },
+    {
+      "path": "build/zip.js",
+      "gitBlobSha": "020fe62bbd0a07f3291d3e1d6cd09cb466a6f41a"
+    },
+    {
+      "path": "eslint.config.js",
+      "gitBlobSha": "f5fee570b31a00588738e5eed8e92e69561433e7"
+    },
+    {
+      "path": "foundryconfig.example.json",
+      "gitBlobSha": "5489f71166fcb8e8d2203724830aea316ed3a2bb"
+    },
+    {
+      "path": "jsconfig.json",
+      "gitBlobSha": "488b87653921296e01a8c19863e311ea85647313"
+    },
+    {
+      "path": "jsconfig.typedoc.json",
+      "gitBlobSha": "dbf338d984628f3bb5fcabbccbdd376776ef2df4"
+    },
+    {
+      "path": "jsconfig.validation.json",
+      "gitBlobSha": "0685c6865da8280b2590959412e4b27eb9d58137"
+    },
+    {
+      "path": "package-lock.json",
+      "gitBlobSha": "616fae1117145951018d753ebf87d7fe0c1d47eb"
+    },
+    {
+      "path": "package.json",
+      "gitBlobSha": "5378fac0a0b33db51a9826abfd9441d2796d54bf"
+    },
+    {
+      "path": "tests/build-tools.test.js",
+      "gitBlobSha": "cf50fe47dc8e363df71048c2d241cdafce3616f7"
+    },
+    {
+      "path": "tests/identity.test.js",
+      "gitBlobSha": "889cf110055fd3e4a5b4f27628260e93d0a5a0cc"
+    },
+    {
+      "path": "tests/publish-release.test.js",
+      "gitBlobSha": "2d019ff33689f1b086a125963effaac530bb01a7"
+    },
+    {
+      "path": "tests/release.test.js",
+      "gitBlobSha": "31a58cf3a3516d1d68205502cacc0fa7857e44f9"
+    },
+    {
+      "path": "tests/workflows.test.js",
+      "gitBlobSha": "528ee5da904b0d03b2462034c4da73f0bce56948"
+    },
+    {
+      "path": "typedoc.json",
+      "gitBlobSha": "fbd2d87e96070527e0ca5185edcd43b5a448fc38"
+    },
+    {
+      "path": "vite.config.js",
+      "gitBlobSha": "6c067e486d6b7b48ddb5d2d4939c2e11a5a3feb0"
+    }
+  ],
+  "actionPins": [
+    {
+      "repository": "actions/checkout",
+      "tag": "v7",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "verifiedOn": "2026-11-19"
+    },
+    {
+      "repository": "actions/setup-node",
+      "tag": "v7",
+      "sha": "949feb2413d6458794dcd2491c4babbbce0c15c1",
+      "verifiedOn": "2026-11-19"
+    },
+    {
+      "repository": "actions/upload-artifact",
+      "tag": "v7.0.2",
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "verifiedOn": "2026-11-19"
+    },
+    {
+      "repository": "actions/download-artifact",
+      "tag": "v8.0.2",
+      "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "verifiedOn": "2026-11-19"
+    }
+  ],
+  "localAdditions": [
+    {
+      "localPaths": ["src/module.js", "src/scripts/api.js", "src/scripts/socket/module-socket.js"],
+      "decision": "Keep the Foundry 12 runtime, document flags, libWrapper and socketlib integrations."
+    }
+  ]
+}
