@@ -1,3 +1,4 @@
+import { MODULE_ID } from "./constants.js";
 import { HiddenEntityLinks } from "./hidden-entity-links.js";
 import { explainVisibility, isHidden, resolveDocument } from "./visibility.js";
 
@@ -20,6 +21,12 @@ const api = {
     const target = resolveDocument(documentUuid);
     const user = game.users.get(userId);
     return target && user && !target.pack ? explainVisibility(target, user) : null;
+  },
+
+  /** Restore this client's interface without resetting player rules or document settings. */
+  async resetInterface() {
+    if (game.user.isGM) await game.settings.set(MODULE_ID, "personal-controls", []);
+    await game.settings.set(MODULE_ID, "hide-camera", false);
   },
 
   /** Request a local refresh of the specified world directory. */

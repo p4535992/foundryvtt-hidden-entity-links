@@ -29,7 +29,7 @@ Right-click a journal and open **Visibility and links**. The **GM sidebar** samp
 
 ## 3. Use a folder rule with one exception
 
-Open the folder editor, choose **Secret** and keep **Include subfolders** checked. Leave **Hide the folder and everything inside** unchecked so that exceptions can be visible. Save, select **Harbour Map** and choose **Visible**. The other entries keep the folder rule.
+Open the folder editor, choose **Secret** and keep **Include subfolders** checked. Leave **Hide the folder and everything inside** unchecked so that exceptions can be visible. Save, select **Harbour Map** and choose **Standard** (called **Visible** in the recording). The other entries keep the folder rule.
 
 [![Apply the Greyhaven rule to The Docks and allow the map](images/v14/folder-rules.gif)](videos/v14/folder-rules.webm)
 

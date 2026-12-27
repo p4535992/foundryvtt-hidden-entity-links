@@ -1,3 +1,4 @@
+import { controlEditor } from "./controls-panel.js";
 import { MODULE_ID } from "./constants.js";
 import { renderGMMarker } from "./hidden-entity-links.js";
 import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
@@ -290,7 +291,17 @@ function panel(scope) {
     dirty = false;
   let targets = [],
     docs = [];
+  let bars;
   function reset() {
+    dirty = false;
+    if (scope === "bars") {
+      bars = controlEditor(bars, (editor) => {
+        if (root.isConnected && bars === editor && !root.inert) draw();
+      });
+      docs = [];
+      return;
+    }
+    bars = null;
     draft = read(scope);
     const { type } = draft;
     const types = scope === "world" ? Object.keys(directories) : [type];
@@ -311,7 +322,6 @@ function panel(scope) {
       docs.sort((a, b) => Number(managed.has(b.documentName)) - Number(managed.has(a.documentName)));
     }
     if (!docs.some((d) => d.uuid === sample)) sample = docs[0]?.uuid;
-    dirty = false;
   }
   function navButton(target) {
     const type = target.documentName ?? target;
@@ -349,11 +359,15 @@ function panel(scope) {
     const focus = root.contains(document.activeElement) ? document.activeElement : null;
     const mid = root.querySelector(".hel-editor")?.scrollTop ?? 0;
     const left = root.querySelector(".hel-results")?.scrollTop ?? 0;
-    root.innerHTML = `<div class="hel-grid">
+    const right = root.querySelector(".hel-items")?.scrollTop ?? 0;
+    const content = bars
+      ? bars.render(navButton("world"))
+      : `<div class="hel-grid">
       <nav><small>${t("scope")}</small>${navButton("world")}
         ${
           scope === "world"
-            ? Object.keys(directories).map(navButton).join("")
+            ? `<button type="button" class="hel-scope hel-open-bars" data-cmd="bars">${icon("table-columns")}${t("bars")}</button>` +
+              Object.keys(directories).map(navButton).join("")
             : select(
                 "type",
                 "type",
@@ -367,8 +381,10 @@ function panel(scope) {
       </nav>
       <main class="hel-editor">${editor(draft, subset.length)}</main>
       <aside>${playerSummary(draft, user, subset, target, users)}</aside>
-      </div>
-      <footer><button type="button" class="hel-clear" data-cmd="clear">${icon("rotate-left")}${t("clear")}</button>
+      </div>`;
+    root.innerHTML =
+      content +
+      `<footer><button type="button" class="hel-clear" data-cmd="clear">${icon("rotate-left")}${t(bars ? "clearBars" : "clear")}</button>
       <span role="status">${dirty ? t("unsaved") : saved ? t("saved") : ""}</span>
       <button type="button" data-cmd="cancel" ${dirty ? "" : "disabled"}>${t("discard")}</button>
       <button type="button" data-cmd="save" ${dirty ? "" : "disabled"}>${icon("check")}${t("save")}</button></footer>`;
@@ -387,8 +403,19 @@ function panel(scope) {
       list.scrollTop = left;
       if (!focus) list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
     }
+    const items = root.querySelector(".hel-items");
+    if (items) items.scrollTop = right;
     if (focus) {
-      const attr = ["name", "data-choice", "data-preset", "data-cmd"].find((a) => focus.hasAttribute(a));
+      const attr = [
+        "data-hel-toggle",
+        "data-hel-reset",
+        "data-group",
+        "data-side",
+        "name",
+        "data-choice",
+        "data-preset",
+        "data-cmd",
+      ].find((a) => focus.hasAttribute(a));
       const field = focus.dataset.field ? `[data-field="${focus.dataset.field}"]` : "";
       if (attr)
         root
@@ -405,6 +432,7 @@ function panel(scope) {
     root.replaceChildren();
     draw();
   }
+  root.addEventListener("hel-controls", () => bars?.refresh());
   root.addEventListener("input", (event) => {
     if (event.target.name === "search") {
       search = event.target.value;
@@ -413,6 +441,10 @@ function panel(scope) {
   });
   root.addEventListener("change", (event) => {
     const { name, value, checked } = event.target;
+    if (bars && name === "profile") {
+      dirty = bars.change({ profile: value });
+      return draw();
+    }
     if (name === "search") return;
     if (name === "type") return navigate(value);
     if (name === "user") user = users.find((u) => u.id === value);
@@ -431,6 +463,7 @@ function panel(scope) {
     const button = event.target.closest("button");
     if (!button) return;
     const { scope: next, field, choice, preset, cmd } = button.dataset;
+    if (cmd === "bars") return navigate("bars");
     if (next) return navigate(next === "world" || directories[next] ? next : resolveDocument(next));
     if (cmd === "cancel") {
       reset();
@@ -439,7 +472,8 @@ function panel(scope) {
     if (cmd === "save") {
       root.inert = true;
       try {
-        await save(draft);
+        if (bars) await bars.save();
+        else await save(draft);
         reset();
         draw(true);
       } catch (error) {
@@ -449,6 +483,12 @@ function panel(scope) {
         root.inert = false;
       }
       return;
+    }
+    if (bars) {
+      dirty = bars.change(button.dataset);
+      if (button.dataset.side) root.querySelector(".hel-editor").scrollTop = 0;
+      if (button.dataset.group || button.dataset.side) root.querySelector(".hel-items")?.scrollTo(0, 0);
+      return draw();
     }
     if (cmd === "clear") {
       draft.rule = {};

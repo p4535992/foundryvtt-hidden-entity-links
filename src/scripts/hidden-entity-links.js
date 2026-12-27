@@ -1,5 +1,5 @@
 import { MODULE_ID } from "./constants.js";
-import { directories, sidebarTabs } from "./hidden-entity-link-models.js";
+import { directories } from "./hidden-entity-link-models.js";
 import {
   ruleContext,
   markerKind,
@@ -60,7 +60,7 @@ export function renderGMMarker(row, doc, context, compact, markInherited) {
   row.dataset.helKind = kind;
   const badge = row.ownerDocument.createElement("span");
   badge.className = "hel-badge";
-  badge.title = game.i18n.localize(MODULE_ID + ".panel." + kind);
+  badge.title = game.i18n.localize(MODULE_ID + ".panel." + (kind === "show" ? "public" : kind));
   const icon = row.ownerDocument.createElement("i");
   icon.className = "fa-solid fa-" + badgeIcons[kind];
   icon.setAttribute("aria-hidden", "true");
@@ -206,25 +206,6 @@ export function renderUserConfig(app, html) {
     if (hiddenInPath(actor, app.document, filter) || (folder && folder !== "0" && actor.folder?.id !== folder)) {
       option.remove();
     }
-  }
-}
-
-/** Apply tab preferences only to the sidebar, preserving the underlying documents and other applications. */
-export function renderSidebar(app, html) {
-  const gm = game.user.isGM;
-  for (const tab of sidebarTabs) {
-    const hide = setting("hide" + tab);
-    const button = html.querySelector('#sidebar-tabs [data-tab="' + tab + '"]');
-    button?.closest("li")?.classList.toggle(hidden, !gm && hide);
-    button?.classList.toggle(MODULE_ID + "-tab", gm && hide);
-    html.querySelector('.sidebar-tab[data-tab="' + tab + '"]')?.classList.toggle(hidden, !gm && hide);
-  }
-  if (gm) return;
-  const buttons = [...html.querySelectorAll("#sidebar-tabs button[data-tab]")];
-  const active = buttons.find((button) => button.dataset.tab === app.tabGroups.primary);
-  if (active?.closest("." + hidden)) {
-    const fallback = buttons.find((button) => !button.closest("." + hidden));
-    if (fallback) app.changeTab(fallback.dataset.tab, "primary");
   }
 }
 

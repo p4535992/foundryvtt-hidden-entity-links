@@ -10,6 +10,34 @@ The panel previews the marker before you save. The right-hand journal directory 
 
 [See the sidebar up close](images/v14/gm-sidebar.png) · [Watch the tutorials](tutorials.md)
 
+## Player interface
+
+Choose the player in **Configure for**. **Summary** lists what the current draft hides and allows. The two columns describe the module's choices. Other modules and native permissions still determine whether the player can use each control.
+
+[![Player summary with two hidden hotbar slots](images/v14/interface-summary.png)](images/v14/interface-summary.png)
+
+| View            | English                                                           | Italiano                                                           |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Player summary  | [Summary](images/v14/interface-summary.png)                       | [Riepilogo](images/v14/interface-summary_it.png)                   |
+| Hotbar          | [Slots](images/v14/interface-slots.png)                           | [Caselle](images/v14/interface-slots_it.png)                       |
+| Optional panels | [Boss Bar and Token Action HUD](images/v14/interface-modules.png) | [Boss Bar e Token Action HUD](images/v14/interface-modules_it.png) |
+| GM controls     | [Stairways](images/v14/interface-personal.png)                    | [Stairways](images/v14/interface-personal_it.png)                  |
+
+## Individual sidebar buttons
+
+Under **Module → Interface**, the GM hides **Select Targets** and the **Journal Notes** group on the left. On the right, the GM hides **Actors** and the sort button inside **Journal**.
+
+[![The GM keeps the controls marked with stripes](images/v14/sidebar-gm.png)](images/v14/sidebar-gm.png)
+
+[![The player retains the other tools and journal controls](images/v14/sidebar-player.png)](images/v14/sidebar-player.png)
+
+| Editor                   | English                               | Italiano                                   |
+| ------------------------ | ------------------------------------- | ------------------------------------------ |
+| Scene controls           | [Left](images/v14/sidebar-left.png)   | [Sinistra](images/v14/sidebar-left_it.png) |
+| Sidebar tabs and actions | [Right](images/v14/sidebar-right.png) | [Destra](images/v14/sidebar-right_it.png)  |
+
+[Read about saving, restoring and limitations](configuration.md#sidebars).
+
 ## 1. Set the world defaults
 
 Open **Configure Settings → Hidden Entity Links → Edit visibility**. Choose **Auto** to block links to hidden destinations.
@@ -38,7 +66,7 @@ The GM hides entries under **Greyhaven**. The journal inside **Smugglers** inher
 
 ## 4. Check the player view
 
-The GM makes **Harbour Map** visible. The map link works, while links to **The Secret Ledger** and its page keep their original appearance but cannot be opened. This is the player's actual journal window.
+The GM selects **Standard** for **Harbour Map**. The map link works, while links to **The Secret Ledger** and its page keep their original appearance but cannot be opened. This is the player's actual journal window.
 
 ![Player journal with one active link and two blocked links](images/v14/player-journal.png)
 

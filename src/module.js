@@ -1,3 +1,4 @@
+import { registerControlQuery } from "./scripts/control-catalog.js";
 import "./styles/module.scss";
 import api from "./scripts/api.js";
 import { MODULE_ID, MODULE_TITLE } from "./scripts/constants.js";
@@ -6,10 +7,17 @@ import { directories, sidebarTabs } from "./scripts/hidden-entity-link-models.js
 import {
   renderNavigation,
   renderPlaylist,
-  renderSidebar,
   renderUserConfig,
   updateDirectoryRows,
 } from "./scripts/hidden-entity-links.js";
+import {
+  configurePlayerMenu,
+  watchControls,
+  refreshControls,
+  renderSceneControls,
+  renderSidebar,
+  renderTabActions,
+} from "./scripts/controls.js";
 import { watchLinks, refreshLinks, updatePresentation } from "./scripts/links.js";
 import { registerSettings } from "./scripts/settings.js";
 import { setting } from "./scripts/visibility.js";
@@ -58,6 +66,8 @@ function refreshPlaylists() {
 
 function refreshSetting(key) {
   if (!game.ready) return;
+  if (["hidden-controls", "interface-rules", "personal-controls", "hide-camera"].includes(key))
+    return refreshControls();
   if (key === "replace-links") updatePresentation();
   if (
     key === "rules" ||
@@ -67,7 +77,7 @@ function refreshSetting(key) {
   )
     refreshLinks();
   if (key === "hide-soundtracks") return refreshPlaylists();
-  if (key.startsWith("hide") && sidebarTabs.includes(key.slice(4))) return refresh(ui.sidebar, renderSidebar);
+  if (key.startsWith("hide") && sidebarTabs.includes(key.slice(4))) return refreshControls();
   if (key.includes("scenes-nav")) return refresh(ui.nav, renderNavigation);
   const markerChange =
     game.user.isGM && ["no-background-only-symbol", "add-css-unhideshow", "replace-links"].includes(key);
@@ -85,12 +95,29 @@ function refreshSetting(key) {
 
 Hooks.once("init", () => {
   registerSettings(refreshSetting);
+  registerControlQuery();
+  game.keybindings?.register(MODULE_ID, "restoreUI", {
+    name: MODULE_ID + ".setting.restoreUI.name",
+    restricted: true,
+    editable: [{ key: "KeyU", modifiers: ["Control", "Alt"] }],
+    onDown: () => {
+      void api.resetInterface();
+      return true;
+    },
+  });
+  for (const hook of ["createUser", "deleteUser", "updateUser"])
+    Hooks.on(hook, (_user, data) => {
+      if (game.ready && (hook !== "updateUser" || "role" in data)) refreshControls();
+    });
   game.modules.get(MODULE_ID).api = api;
   registerContextMenus();
   Hooks.on("renderDocumentDirectory", renderDirectory);
   Hooks.on("renderSceneNavigation", (app, html) => renderNavigation(app, html));
   Hooks.on("renderSidebar", renderSidebar);
+  Hooks.on("renderAbstractSidebarTab", renderTabActions);
+  Hooks.on("renderSceneControls", renderSceneControls);
   Hooks.on("renderPlaylistDirectory", renderPlaylist);
+  Hooks.on("getUserContextOptions", configurePlayerMenu);
   Hooks.on("renderUserConfig", renderUserConfig);
   for (const sheet of [
     "ChatMessageHTML",
@@ -117,7 +144,8 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   for (const type of Object.keys(directories)) refreshDirectory(type);
   watchLinks();
-  refresh(ui.sidebar, renderSidebar);
+  watchControls();
+  refreshControls();
   refreshPlaylists();
   if (setting("debug")) console.debug(MODULE_TITLE, "Ready", game.version);
 });

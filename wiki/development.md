@@ -48,6 +48,11 @@ See the [build tools reference](../build/README.md) for the other commands. The 
 | `src/scripts/context-menus.js`             | Native commands for single entries and folders                       |
 | `src/scripts/visibility.js`                | Ownership filters, override precedence and UUID resolution           |
 | `src/styles/module.scss`                   | Sass compiled to `styles/module.css` using the injected `$module-id` |
+| `src/scripts/controls.js`                  | Scene controls, sidebar tabs and supported actions                   |
+| `src/scripts/controls-panel.js`            | Profile editor, summary and shared draft                             |
+| `src/scripts/control-rules.js`             | UI inheritance, exemptions and aggregate GM stripes                  |
+| `src/scripts/control-catalog.js`           | GM queries for available player controls and offline estimates       |
+| `src/scripts/interface-areas.js`           | Fixed panels, hotbar slots and optional module selectors             |
 | `src/scripts/panel.js`                     | GM editor with a per-player rule summary                             |
 | `src/scripts/links.js`                     | Live content links and map note activation                           |
 | `src/lang/en.json`, `src/lang/it.json`     | English and Italian translations                                     |

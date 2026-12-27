@@ -25,7 +25,8 @@ Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without addition
 - Hide or show individual actors, items, journal entries, roll tables, cards and scenes.
 - Set world, type, folder and document rules with a per-player rule summary in English or Italian.
 - Filter directories by each player's ownership level. Manual overrides take priority.
-- Block inaccessible links without rewriting journal markup and hide selected sidebar tabs, soundtrack names and playlist controls.
+- Block inaccessible links without rewriting journal markup and hide soundtrack names and playlist controls.
+- [Set up the interface for one player or everyone](wiki/configuration.md#sidebars). Hide tools, tabs, macro slots and supported module panels, then check the player summary.
 
 The GM can tell **Secret** (yellow lock) from **Link only** (turquoise chain) before saving. The same markers appear in the sidebar. Players see neither badge.
 

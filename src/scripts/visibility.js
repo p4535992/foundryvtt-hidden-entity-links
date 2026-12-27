@@ -1,3 +1,4 @@
+import { tabHidden } from "./control-rules.js";
 import { MODULE_ID } from "./constants.js";
 import { directories, HiddenEntityLinkPermissions as Filter } from "./hidden-entity-link-models.js";
 
@@ -64,6 +65,7 @@ export function ruleContext(type, draft) {
     blocker: null,
   };
   const cache = new Map();
+  const tabCache = new Map();
   function inherit(folder, direct = true) {
     if (!folder || typeof folder !== "object") return base;
     const key = direct ? "direct" : "nested";
@@ -90,7 +92,11 @@ export function ruleContext(type, draft) {
     filter,
     draft,
     replaceLinks: setting("replace-links", draft?.options),
-    tab: setting("hide" + (tabs[type] ?? group)),
+    /** Cache this preview separately for each player. */
+    hidesTab(user) {
+      if (!tabCache.has(user)) tabCache.set(user, tabHidden(tabs[type] ?? group, user));
+      return tabCache.get(user);
+    },
   };
 }
 
@@ -165,6 +171,9 @@ export function explainVisibility(
   const local = managed ? (context.draft?.scope === doc ? context.draft.rule : localRule(doc)) : {};
   const hidden = managed && hiddenByRule(doc, user, context);
   const blocker = inherited?.blocker;
+  const tab = context
+    ? context.hidesTab(user)
+    : tabHidden(tabs[doc.documentName] ?? directories[doc.documentName], user);
   const policy = local.link || inherited?.link || "auto";
   const disguise = !user.isGM && setting("disguise-unreachable-links", options);
   const minimum = disguise ? Math.max(1, setting("level-permission-disguise-unreachable-links", options) - 1) : 1;
@@ -175,8 +184,8 @@ export function explainVisibility(
     managed,
     hidden,
     blockedBy: blocker?.uuid ?? null,
-    tabHidden: !!(context?.tab && !user.isGM),
-    directoryHidden: !!(hidden || blocker || (context?.tab && !user.isGM)),
+    tabHidden: tab,
+    directoryHidden: !!(hidden || blocker || tab),
     listSource: local.list ? doc.uuid : (inherited?.listSource?.uuid ?? inherited?.listSource),
     linkSource: local.link ? doc.uuid : (inherited?.linkSource?.uuid ?? inherited?.linkSource),
     link,

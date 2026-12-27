@@ -49,7 +49,11 @@ export function registerSettings(refresh) {
     choices: Object.fromEntries(Object.entries(choices).slice(0, 5)),
   });
   register("hide-soundtracks");
-  for (const tab of sidebarTabs) register("hide" + tab);
+  register("interface-rules", { config: false, type: Object, default: {} });
+  register("personal-controls", { scope: "client", config: false, type: Array, default: [] });
+  register("hide-camera", { scope: "client", restricted: false });
+  register("hidden-controls", { config: false, type: Array, default: [] });
+  for (const tab of sidebarTabs) register("hide" + tab, { config: false });
   register("debug", { scope: "client" });
 
   const dialog = MODULE_ID + ".dialogs.resetsettings.";

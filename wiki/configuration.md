@@ -8,7 +8,7 @@ As a GM, open **Configure Settings → Hidden Entity Links → Edit visibility**
 
 On the **Module** screen, **On** and **Off** show which types use the rules. Select a type to browse its folders and entries. Choose **Type defaults** to return to its settings.
 
-For a common case, start with **Secret**, **Link only** or **Visible**. The highlighted button shows the pair of local choices. Editing one of the two controls can clear the highlight. The right column shows which rules will apply to the selected player after saving.
+For a common case, start with **Secret**, **Link only** or **Standard**. The highlighted button shows the pair of local choices. Editing one of the two controls can clear the highlight. The right column shows which rules will apply to the selected player after saving.
 
 Set the directory and link choices independently. Each choice uses the nearest explicit rule, starting with the individual document, then the innermost folder, its parents, the document type and the world default. **Inherit** removes that local choice. At the world level **Foundry** leaves the directory alone. By default **Auto** blocks references to hidden entries.
 
@@ -22,7 +22,7 @@ Set the directory and link choices independently. Each choice uses the nearest e
 | ------------- | --------- | ----------------------------------------------------------------------------- |
 | **Secret**    | Hide      | Block activation. The title stays visible by default.                         |
 | **Link only** | Hide      | Keep an active reference subject to native access and any configured minimum. |
-| **Visible**   | Show      | Keep the normal link where access allows.                                     |
+| **Standard**  | Show      | Keep the normal link where access allows.                                     |
 
 ## Links and player access
 
@@ -56,7 +56,7 @@ Check **GM sidebar** in the right column of the editor. It previews the draft, w
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Yellow and black stripes with a lock                     | **Secret** hides the entry and blocks the link.                                                                       |
 | Turquoise stripes in the opposite direction with a chain | **Link only** hides the entry and retains the native access check.                                                    |
-| Blue check                                               | An explicit **Show** choice. Foundry still controls access.                                                           |
+| Blue check                                               | An explicit **Show** choice, as in **Standard**. Foundry still controls access.                                       |
 | Purple broken link, letter or crossed eye                | A link is blocked. Replacement mode distinguishes **Text only** from **Mask**. Check directory visibility separately. |
 
 The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player rules**. In **Module → GM sidebar**, enable **Compact markers** to keep just an icon and a colored edge. **Mark inherited rules** adds an indicator to entries that follow inherited defaults.
@@ -99,11 +99,54 @@ In **Scenes → Type defaults**, **Hide in navigation for** filters navigation e
 
 Version 14 changes only the display. Earlier versions could disable navigation or set default ownership to **None**. The module cannot infer the former values. Review each affected scene before inviting players.
 
+## Sidebars
+
+Open **Configure Settings → Hidden Entity Links → Edit visibility → Module → Interface** as a GM. Pick **All players** to set defaults, including for future players. Existing tab preferences carry over.
+
+Each sidebar, tab and button has two states, **Visible** and **Hidden**. Hiding the Journal tab removes that route to the directory. A link to a journal still follows its document rule and Foundry permissions. Use **Secret**, **Link only** or **Standard** on the document itself.
+
+1. Choose **Left** for scene controls. Hide **Select Targets** or an entire group. Choose **Right** for tabs and directory actions. Hiding the Journal sort button leaves sorting in other tabs available.
+2. Select a player under **Configure for**. Click the eye to override an inherited choice. Use the small reset arrow beside that item to follow the default again. A hidden container takes priority. Showing it restores the choices inside.
+3. Open [**Summary**](screenshots.md#player-interface) to see hidden and allowed controls for that player. Select a section there to edit it. **Rules active** switches the player to **Exempt**, temporarily suspending shared and individual UI rules. It leaves document and link rules in effect.
+4. **Save rules** applies edits across profiles to connected clients. **Discard** drops the draft. **Reset profile** only clears the selected profile, including rules for controls currently absent.
+
+The editor queries connected players for their available controls. The shared list combines their responses. Use the refresh button after loading a new tool. For offline players the editor estimates availability using Foundry roles and known GM restrictions. Actual controls can depend on the scene, token, permissions and installed modules.
+
+### Reading GM stripes
+
+| GM marker        | Meaning on the live interface                |
+| ---------------- | -------------------------------------------- |
+| Yellow and black | Hidden for all players                       |
+| Blue and black   | Explicitly shown with no player hiding it    |
+| Red and black    | Hidden for some players and shown for others |
+
+The red stripes summarize differences between players. Each player still has one on/off switch. In an individual profile the eye and the text beneath the label show that player's choice and its source. Ordinary visible buttons keep their own style. A visible rule can only reveal what Foundry already provides.
+
+### Panels and macro slots
+
+Under **Interface**, choose scene navigation, the toolbelt, the right sidebar, the player list, the audio and video dock, the token HUD, or notifications. Errors have a separate switch and stay visible by default. **Macro hotbar** includes auto-hide on idle, its control buttons and 50 numbered slots across five pages. Hover over the exposed edge or focus the bar to reveal it.
+
+**My UI (GM)** controls the current GM client separately. If you hide the settings tab or the sidebar, press **Ctrl + Alt + U** to restore your own interface. Any user can hide their own audio and video dock in module settings.
+
+### Optional modules
+
+| Module           | Where to look                                                |
+| ---------------- | ------------------------------------------------------------ |
+| Stairways        | **My UI (GM) → Left**. Its editing tools are GM-only.        |
+| Dice So Nice!    | **Right**. Choose the dice tab.                              |
+| Token Action HUD | **Interface**. The rule applies when the panel opens.        |
+| Boss Bar         | **Interface**. The rule also applies to bars rendered later. |
+
+Foundry control groups, scene tools and sidebar tabs are discovered by name. Other controls in the interface columns appear under **Additional buttons** when identifiable. Buttons with indistinguishable identifiers can share a rule. The editor skips chat messages, document rows and journal contents.
+
+Hiding UI keeps native ownership and access intact. Keyboard shortcuts, macros and other paths can remain available. Disable the module and reload to restore the Foundry interface.
+
+[Left controls](images/v14/sidebar-left.png) · [Right controls](images/v14/sidebar-right.png) · [GM and player views](screenshots.md#individual-sidebar-buttons)
+
 ## Links, tabs and soundtracks
 
 Manage links in [the visibility editor](#links-and-player-access). The following settings remain under **Configure Settings → Hidden Entity Links**.
 
-- Use the **Hide … tab** switches to hide [sidebar tabs](images/sidebar-tabs.jpg) for players. Keep Settings available for client preferences. When a tab disappears, the module selects another available tab.
 - **Hide soundtrack details** hides [track names and playback controls](images/hidden-soundtrack.png) while leaving global volume controls available.
 - **Character selection folder** limits the choices in user configuration. The current character stays selected. Choose **All actor folders** to remove the folder restriction.
 - **Log startup details** applies to the current client. The reset dialog restores module world settings while preserving document overrides.

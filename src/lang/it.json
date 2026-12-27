@@ -3,7 +3,7 @@
     "panel": {
       "title": "Visibilità e collegamenti",
       "open": "Configura visibilità",
-      "hint": "Configura regole, sostituzione dei link, indicatori del GM e filtri delle scene. I permessi di Foundry restano invariati.",
+      "hint": "Configura regole, barre laterali, link e filtri delle scene. I permessi di Foundry restano invariati.",
       "scope": "Ambito della regola",
       "world": "Modulo",
       "defaults": "Regole predefinite",
@@ -50,7 +50,7 @@
       "presets": "Scelte rapide",
       "secret": "Segreto",
       "merchant": "Solo link",
-      "public": "Visibile",
+      "public": "Standard",
       "clear": "Rimuovi regole locali",
       "player": "Giocatore",
       "sample": "Documento",
@@ -85,7 +85,7 @@
       "containerHint": "Nasconde il percorso anche per le voci impostate su Mostra.",
       "secretHint": "Nascondi e oscura",
       "merchantHint": "Nascondi con link",
-      "publicHint": "Mostra con link",
+      "publicHint": "Elenco e link",
       "affectedOne": "voce interessata. Restano valide le eccezioni.",
       "block": "Blocca",
       "blockedLabel": "Bloccato",
@@ -94,12 +94,14 @@
       "blockHint": "Mantiene il titolo e lo stile del link e ne blocca l’apertura.",
       "autoBlockHint": "Blocca i link alle voci nascoste. Titoli e stili restano invariati.",
       "summary": "Regole per giocatore",
-      "belowMinimum": "Accesso inferiore al minimo richiesto"
+      "belowMinimum": "Accesso inferiore al minimo richiesto",
+      "bars": "Interfaccia",
+      "clearBars": "Reimposta profilo"
     },
     "setting": {
       "rules": {
         "name": "Visibilità e collegamenti",
-        "hint": "Configura regole, sostituzione dei link, indicatori del GM e filtri delle scene. I permessi di Foundry restano invariati."
+        "hint": "Configura regole, barre laterali, link e filtri delle scene. I permessi di Foundry restano invariati."
       },
       "hide-actors": {
         "name": "Gestisci · Attori",
@@ -260,6 +262,25 @@
       "replace-links": {
         "name": "Sostituisci i link bloccati",
         "hint": "Disattivato di default. Mantiene titoli, stili e modifiche di altri moduli e blocca l’apertura. Attiva per sostituire i link bloccati con testo semplice o titoli oscurati."
+      },
+      "hidden-controls": {
+        "name": "Barre laterali",
+        "hint": "Scegli un gruppo o una scheda, poi premi l’occhio per nascondere un pulsante ai giocatori."
+      },
+      "interface-rules": {
+        "name": "Eccezioni per giocatore",
+        "hint": "Modifiche alle regole di interfaccia per giocatore."
+      },
+      "personal-controls": {
+        "name": "La mia UI (GM)",
+        "hint": "Premi Ctrl + Alt + U per ripristinare la tua UI."
+      },
+      "hide-camera": {
+        "name": "Nascondi il mio pannello audio e video",
+        "hint": "Nasconde il pannello audio e video solo su questo client."
+      },
+      "restoreUI": {
+        "name": "Ripristina la mia interfaccia"
       }
     },
     "label": {
@@ -279,6 +300,91 @@
         "confirm": "Ripristina",
         "cancel": "Annulla"
       }
+    },
+    "controls": {
+      "title": "Interfaccia",
+      "left": "Sinistra",
+      "right": "Destra",
+      "groups": "Gruppi della scena",
+      "tabs": "Schede laterali",
+      "tools": "Strumenti",
+      "actions": "Pulsanti",
+      "group": "Intero gruppo",
+      "tab": "Intera scheda",
+      "guide": "Scegli un gruppo o una scheda, poi premi l’occhio per nascondere un pulsante ai giocatori.",
+      "striped": "Nascosto a tutti",
+      "notice": "Cambia solo l’interfaccia. Permessi e scorciatoie restano invariati.",
+      "canvas": "Apri una scena con il canvas attivo per configurare gli strumenti.",
+      "empty": "Nessun pulsante configurabile.",
+      "parentHint": "Le scelte dei pulsanti tornano attive quando mostri il gruppo o la scheda.",
+      "settingsHint": "I giocatori usano le impostazioni anche per le preferenze personali.",
+      "search": "Campo di ricerca",
+      "defaults": "Tutti i giocatori",
+      "personal": "La mia UI (GM)",
+      "audience": "Configura per",
+      "apply": "Regole attive",
+      "exempt": "Esente",
+      "override": "Personalizzato",
+      "parent": "Gruppo nascosto",
+      "inherited": "Predefinito",
+      "inherit": "Ripristina predefinito",
+      "summary": "Riepilogo",
+      "areas": "Interfaccia",
+      "live": "Controlli rilevati sui client connessi.",
+      "estimate": "Stima basata sui ruoli di Foundry. Alcuni controlli possono variare.",
+      "local": "Solo su questo client GM.",
+      "refresh": "Rileva di nuovo i controlli",
+      "loading": "Rilevamento in corso…",
+      "shown": "Visibile per scelta",
+      "mixed": "Varia per giocatore",
+      "hidden": "Nascosti",
+      "visible": "Consentiti dal modulo",
+      "conditional": "La disponibilità dipende da Foundry, dalla scena e dai moduli attivi.",
+      "whole": "Intera sezione",
+      "none": "Nessun controllo",
+      "extra": "Pulsanti aggiuntivi",
+      "navigation": "Navigazione scene",
+      "expand": "Espandi navigazione",
+      "scenes": "Elenco scene",
+      "levels": "Livelli",
+      "toolbelt": "Controlli scena",
+      "sidebar": "Barra destra",
+      "collapse": "Espandi barra laterale",
+      "players": "Elenco giocatori",
+      "stats": "Statistiche prestazioni",
+      "playerConfig": "Configurazione giocatore",
+      "camera": "Pannello audio e video",
+      "hotbar": "Barra macro",
+      "lock": "Blocca barra",
+      "clear": "Svuota barra",
+      "menu": "Menu principale",
+      "mute": "Disattiva audio",
+      "pages": "Cambio pagina",
+      "auto": "Nascondi fino al passaggio del mouse",
+      "page": "Pagina",
+      "slot": "Casella",
+      "token": "HUD pedina",
+      "effects": "Effetti di stato",
+      "movementActions": "Azioni di movimento",
+      "target": "Bersaglio",
+      "combat": "Entra o esci dal combattimento",
+      "config": "Apri configurazione",
+      "visibility": "Nascondi pedina",
+      "locked": "Blocca pedina",
+      "sort": "Cambia ordine",
+      "notifications": "Notifiche",
+      "info": "Informazioni e avvisi",
+      "errors": "Errori",
+      "boss": "Boss Bar",
+      "tah": "Token Action HUD",
+      "log": "Messaggi di chat",
+      "input": "Campo di scrittura",
+      "chatMenu": "Controlli e menu della chat",
+      "moduleCount": "Moduli attivi",
+      "help": "Aiuto e documentazione",
+      "recovery": "Premi Ctrl + Alt + U per ripristinare la tua UI.",
+      "expandPlayers": "Espandi elenco giocatori",
+      "hiddenHere": "Nascosto nel profilo"
     }
   }
 }

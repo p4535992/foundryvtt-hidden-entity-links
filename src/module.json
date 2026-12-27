@@ -72,6 +72,14 @@
       {
         "id": "hide-sidebars",
         "type": "module"
+      },
+      {
+        "id": "hide-player-ui",
+        "type": "module"
+      },
+      {
+        "id": "hide-ui",
+        "type": "module"
       }
     ]
   },

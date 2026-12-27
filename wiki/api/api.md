@@ -24,9 +24,13 @@ This is a visibility check. Hidden parent folders and tabs are separate. A disab
 
 `api.explainVisibility(documentUuid, userId)` returns the module decision for a world document or an embedded link. Missing targets, unknown users and compendium documents return `null`. The legacy `isHidden` call remains independent of hidden containers.
 
-- `hidden` describes the entry rule. `blockedBy` identifies a hidden ancestor by UUID. `tabHidden` identifies a hidden tab. `directoryHidden` combines these presentation rules.
+- `hidden` describes the entry rule. `blockedBy` identifies a hidden ancestor by UUID. `tabHidden` includes the player’s sidebar and tab rules. `directoryHidden` combines these presentation rules.
 - `policy` is the chosen link policy. Use `linkBlocked` to check whether activation is blocked. The existing `link` result keeps the values `allow`, `text` and `mask` for compatibility. Both `text` and `mask` block activation and keep the original label unless **Replace blocked links** is enabled. Foundry still checks the requested action.
 - `listSource` and `linkSource` identify the scope that supplied each value. Either may be absent when `managed` is false.
+
+## Restoring the local interface
+
+Use `await api.resetInterface()` to restore the local camera dock and the current GM’s personal controls. World defaults, player exceptions and document rules stay intact. The GM can also press **Ctrl + Alt + U**.
 
 ## Rendering helpers
 
