@@ -1,6 +1,6 @@
 {
   "name": "hidden-entity-links",
-  "version": "12.0.0",
+  "version": "14.0.0",
   "description": "Manage which documents, folders and sidebar tabs players see in Foundry VTT.",
   "private": true,
   "type": "module",

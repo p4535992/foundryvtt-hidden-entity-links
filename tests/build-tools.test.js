@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { EventEmitter, once } from "node:events";
+import { EventEmitter, on } from "node:events";
 import { cleanModuleDirectory, prepareModuleDirectory } from "../build/clean.js";
 import { createResourcesPlugin, runBuild, syncStaticResources, watchStaticResources } from "../build/build.js";
 import { PROJECT_ROOT, getModuleDirectory, readManifest } from "../build/config.js";
@@ -189,30 +189,45 @@ test("watcher copies newly created resources and removes deleted resources", asy
     },
   });
 
-  async function sync(change) {
-    const settled = once(events, "settled", { signal: AbortSignal.timeout(4000) });
-    await Promise.all([settled, change()]);
-    assert.deepEqual(errors, []);
+  // A single write can emit several events. A queued copy for the previous
+  // change can finish while the next file is still being written.
+  async function sync(change, destination, expected) {
+    const settled = on(events, "settled", { signal: AbortSignal.timeout(4000) });
+    try {
+      await change();
+      while (true) {
+        await settled.next();
+        assert.deepEqual(errors, []);
+        const actual = await fs.readFile(destination, "utf8").catch((error) => {
+          if (error.code !== "ENOENT") throw error;
+          return undefined;
+        });
+        if (actual === expected) return;
+      }
+    } finally {
+      await settled.return();
+    }
   }
 
   try {
     const file = path.join(sourceRoot, "templates/fresh.hbs");
     const copied = path.join(targetRoot, "templates/fresh.hbs");
-    await sync(() => write(file, "First"));
+    await sync(() => write(file, "First"), copied, "First");
     assert.equal(await fs.readFile(copied, "utf8"), "First");
-    await sync(() => write(file, "Second"));
+    await sync(() => write(file, "Second"), copied, "Second");
     assert.equal(await fs.readFile(copied, "utf8"), "Second");
-    await sync(() => fs.rm(file));
+    await sync(() => fs.rm(file), copied);
     assert.equal(await exists(copied), false);
 
     const language = path.join(sourceRoot, "lang/it.json");
     const copiedLanguage = path.join(targetRoot, "lang/it.json");
     for (const title of ["First translation", "Updated translation"]) {
       const translation = { "old-module": { title } };
-      await sync(() => write(language, JSON.stringify(translation)));
+      const content = JSON.stringify(translation);
+      await sync(() => write(language, content), copiedLanguage, content);
       assert.deepEqual(JSON.parse(await fs.readFile(copiedLanguage, "utf8")), translation);
     }
-    await sync(() => fs.rm(language));
+    await sync(() => fs.rm(language), copiedLanguage);
     assert.equal(await exists(copiedLanguage), false);
   } finally {
     await close();
@@ -389,7 +404,7 @@ test("Foundry launcher preserves spaces and literal shell characters in argument
   );
   const fullConfig = {
     ...config,
-    versions: { 12: { entry, args: [captured, "--literal=$(not-a-command); untouched"] } },
+    versions: { 14: { entry, args: [captured, "--literal=$(not-a-command); untouched"] } },
   };
   const launch = createFoundryLaunch(fullConfig);
   assert.equal(launch.args[0], entry);

@@ -16,19 +16,27 @@ if (api && actor) {
 
 1. GMs get `false` unless the caller passes `true` for `evenForGm`.
 2. An explicit `hidden` flag takes priority. The values `true` and `false` mean **Hide** and **Show**, respectively.
-3. With no override, the module checks the user's ownership against the configured document filter. Scenes use the navigation filter.
+3. Otherwise, each field inherits from the closest applicable folder, then the type (including any ownership filter), then the world. The folder container and navigation have their own rules.
 
-This is a visibility check. It ignores hidden parent folders, hidden tabs and the document type's enable switch. Missing users or unresolved UUIDs can also return `false`. Use Foundry's document permission checks to decide whether to grant access.
+This is a visibility check. Hidden parent folders and tabs are separate. A disabled document type, a compendium document, a missing user or an unresolved UUID returns `false`. Use Foundry's document permission checks to decide whether to grant access.
+
+## Inspecting a player view
+
+`api.explainVisibility(documentUuid, userId)` returns the module decision for a world document or an embedded link. Missing targets, unknown users and compendium documents return `null`. The legacy `isHidden` call remains independent of hidden containers.
+
+- `hidden` describes the entry rule. `blockedBy` identifies a hidden ancestor by UUID. `tabHidden` identifies a hidden tab. `directoryHidden` combines these presentation rules.
+- `policy` is the chosen link policy. `link` is the resulting presentation, one of `allow`, `text` or `mask`. Foundry still checks the requested action.
+- `listSource` and `linkSource` identify the scope that supplied each value. Either may be absent when `managed` is false.
 
 ## Rendering helpers
 
-`api.hiddenEntityLinks` exposes these methods for integrations that already have the Foundry render arguments. Pass the rendered jQuery element as `html`. Use the directory's world collection for `entities`, for example `game.actors`.
+`api.hiddenEntityLinks` exposes these methods for integrations that already have the Foundry render arguments. Pass the native ApplicationV2 `HTMLElement` as `html`. The directory supplies its own world collection.
 
-| Method                                                                | Effect                                                                        |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `directoryRenderedHiddenEntityLinks(directory, html, data, entities)` | Process the directory and its folders.                                        |
-| `updateFolderHiddenEntityLinks(directory, html, data, entities)`      | Mark hidden folders for GMs and remove those rows for players.                |
-| `updateHiddenEntityLinks(document, html, data)`                       | Update the marker for one document.                                           |
-| `hideRenderedHiddenEntityLinks(sheet, html, data)`                    | Replace restricted links in rendered sheet content when the option is active. |
+| Method                                                | Effect                                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `directoryRenderedHiddenEntityLinks(directory, html)` | Process the directory and its folders.                                        |
+| `updateFolderHiddenEntityLinks(directory, html)`      | Mark hidden folders for GMs and hide those rows for players.                  |
+| `updateHiddenEntityLinks(document, html)`             | Update the marker for one document.                                           |
+| `hideRenderedHiddenEntityLinks(sheet, html)`          | Replace restricted links in rendered sheet content when the option is active. |
 
-The first three methods return promises. The link helper runs synchronously. To change visibility, use the GM context menu.
+All four helpers run synchronously. Use `await api.renderSpecificSidebarArr("Actor")` to request a local directory refresh. To change visibility, use the GM context menu.

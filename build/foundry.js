@@ -17,7 +17,7 @@ import { getFoundryDataDirectory, isMain, readFoundryConfig, reportError } from 
  * @param {string} [version]
  * @returns {{executable: string, args: string[], version: string}}
  */
-export function createFoundryLaunch(config, version = config.defaultVersion ?? "12") {
+export function createFoundryLaunch(config, version = config.defaultVersion ?? "14") {
   const profile = config.versions?.[version];
   if (!profile || typeof profile !== "object")
     throw new Error(`Foundry version ${version} is not configured in foundryconfig.json.`);

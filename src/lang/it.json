@@ -1,0 +1,265 @@
+{
+  "hidden-entity-links": {
+    "panel": {
+      "title": "Visibilità e collegamenti",
+      "open": "Configura visibilità",
+      "hint": "Imposta regole ed eccezioni e verifica il risultato per un giocatore. I permessi di Foundry restano invariati.",
+      "scope": "Ambito della regola",
+      "world": "Modulo",
+      "defaults": "Regole predefinite",
+      "applies": "Le regole valgono per gli elenchi attivi. Scegli un tipo per abilitarlo.",
+      "Actor": "Attori",
+      "Item": "Oggetti",
+      "JournalEntry": "Diari",
+      "RollTable": "Tabelle",
+      "Cards": "Carte",
+      "Scene": "Scene",
+      "type": "Tipo di documento",
+      "folder": "Cartella",
+      "document": "Documento",
+      "manage": "Attiva le regole per questo tipo di documento",
+      "off": "Regole disattivate per questo tipo. Le scelte salvate varranno alla riattivazione.",
+      "offShort": "Regole disattivate",
+      "container": "Nascondi la cartella e tutto il suo contenuto",
+      "list": "Nell’elenco",
+      "link": "Collegamenti",
+      "inherit": "Eredita",
+      "default": "Foundry",
+      "hide": "Nascondi",
+      "show": "Mostra",
+      "filter": "Nascondi per permesso quando erediti",
+      "none": "Nessun filtro",
+      "upNone": "Nessun accesso",
+      "upLimited": "Fino a Limitato",
+      "upObserver": "Fino a Osservatore",
+      "upOwner": "Tutti",
+      "onlyLimited": "Solo Limitato",
+      "onlyObserver": "Solo Osservatore",
+      "navigation": "Applica la visibilità alla barra delle scene",
+      "auto": "Auto",
+      "allow": "Attivo",
+      "text": "Solo testo",
+      "mask": "Oscura",
+      "inheritHint": "Usa la regola più vicina tra cartella, tipo e modulo.",
+      "autoHint": "Oscura i link alle voci nascoste. Gli altri seguono l’accesso Foundry.",
+      "allowHint": "Mantieni attivo il link anche per una voce nascosta, se Foundry lo consente.",
+      "textHint": "Conserva l’etichetta originale e impedisci l’apertura dal link.",
+      "maskHint": "Sostituisci il titolo con un testo neutro e impedisci l’apertura dal link.",
+      "deep": "Includi le sottocartelle",
+      "affected": "voci nell’ambito. Le eccezioni esistenti restano valide.",
+      "presets": "Scelte rapide",
+      "secret": "Segreto",
+      "merchant": "Solo link",
+      "public": "Visibile",
+      "clear": "Rimuovi regole locali",
+      "preview": "Anteprima giocatore",
+      "player": "Giocatore",
+      "sample": "Documento di prova",
+      "empty": "Per l’anteprima servono un giocatore e un documento nell’ambito.",
+      "noAccess": "Nessuno",
+      "limited": "Limitato",
+      "observer": "Osservatore",
+      "owner": "Proprietario",
+      "tabHidden": "Scheda laterale nascosta",
+      "blocked": "Cartella nascosta ·",
+      "hidden": "Nascosto",
+      "visible": "Visibile",
+      "native": "Link Foundry",
+      "access": "Accesso Foundry",
+      "example": "Dal diario di bordo",
+      "see": "Vedi anche",
+      "maskedTitle": "Riferimento nascosto",
+      "readOnly": "Accesso in sola lettura. Il documento può restare raggiungibile da altri strumenti di Foundry.",
+      "local": "Regola locale",
+      "search": "Cerca cartella o voce",
+      "refine": "Affina la ricerca per vedere altre voci.",
+      "unsaved": "Modifiche da salvare",
+      "saved": "Regole salvate",
+      "discard": "Annulla",
+      "save": "Salva regole",
+      "confirm": "Scartare le modifiche e cambiare ambito?",
+      "error": "Salvataggio incompleto. Verifica le impostazioni attuali.",
+      "gmSidebar": "Barra laterale GM"
+    },
+    "setting": {
+      "rules": {
+        "name": "Visibilità e collegamenti",
+        "hint": "Imposta regole ed eccezioni e verifica il risultato per un giocatore. I permessi di Foundry restano invariati."
+      },
+      "hide-actors": {
+        "name": "Gestisci · Attori",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "level-permission-actors": {
+        "name": "Filtro per permesso · Attori",
+        "hint": "Le eccezioni esplicite hanno la precedenza."
+      },
+      "hide-items": {
+        "name": "Gestisci · Oggetti",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "level-permission-items": {
+        "name": "Filtro per permesso · Oggetti",
+        "hint": "Le eccezioni esplicite hanno la precedenza."
+      },
+      "hide-journals": {
+        "name": "Gestisci · Diari",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "level-permission-journals": {
+        "name": "Filtro per permesso · Diari",
+        "hint": "Le eccezioni esplicite hanno la precedenza."
+      },
+      "hide-rolltables": {
+        "name": "Gestisci · Tabelle",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "level-permission-rolltables": {
+        "name": "Filtro per permesso · Tabelle",
+        "hint": "Le eccezioni esplicite hanno la precedenza."
+      },
+      "hide-cards": {
+        "name": "Gestisci · Carte",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "level-permission-cards": {
+        "name": "Filtro per permesso · Carte",
+        "hint": "Le eccezioni esplicite hanno la precedenza."
+      },
+      "hide-scenes": {
+        "name": "Gestisci · Scene",
+        "hint": "Attiva le regole di visibilità e i comandi per il GM."
+      },
+      "hide-scenes-nav": {
+        "name": "Nascondi le scene nella barra di navigazione",
+        "hint": "Applica anche qui le regole delle scene. La configurazione della scena resta invariata."
+      },
+      "level-permission-scenes-nav": {
+        "name": "Filtra le scene nella barra per permesso",
+        "hint": "Nascondi le scene nella barra per i giocatori compresi nel filtro."
+      },
+      "level-permission-scenes-nav-name": {
+        "name": "Usa il nome di navigazione per permesso",
+        "hint": "Senza filtro tutti i giocatori vedono il nome di navigazione. Con un filtro, gli altri vedono il nome reale."
+      },
+      "no-background-only-symbol": {
+        "name": "Indicatori compatti",
+        "hint": "Mostra solo l’icona e il bordo colorato nella barra del GM, senza strisce o etichette."
+      },
+      "disguise-unreachable-links": {
+        "name": "Disattiva i link inaccessibili",
+        "hint": "Mostra come testo semplice i link con accesso insufficiente, anche negli elenchi non gestiti."
+      },
+      "level-permission-disguise-unreachable-links": {
+        "name": "Permesso minimo per i link",
+        "hint": "Richiedi almeno questo livello per un link attivo. Il valore predefinito è Limitato."
+      },
+      "add-css-unhideshow": {
+        "name": "Indica le voci senza eccezioni",
+        "hint": "Evidenzia anche le voci che ereditano le regole."
+      },
+      "disable-voices": {
+        "name": "Disattiva i comandi di visibilità",
+        "hint": "Rimuovi i comandi dai menu contestuali e conserva le regole salvate."
+      },
+      "specificFolderActorsOnPlayerList": {
+        "name": "Cartella per la scelta del personaggio",
+        "hint": "Limita le opzioni agli attori della cartella. Le assegnazioni restano valide."
+      },
+      "reset": {
+        "name": "Ripristina le impostazioni",
+        "hint": "Ripristina le impostazioni del mondo e conserva le eccezioni di cartelle e documenti.",
+        "label": "Ripristina i valori predefiniti"
+      },
+      "debug": {
+        "name": "Registra i dettagli di avvio",
+        "hint": "Mostra i dettagli nella console di questo client.",
+        "label": "Registra i dettagli di avvio"
+      },
+      "hide-soundtracks": {
+        "name": "Nascondi i dettagli delle tracce",
+        "hint": "Nascondi nomi delle tracce e controlli di riproduzione ai giocatori."
+      },
+      "allActorFolders": "Tutte le cartelle degli attori",
+      "level-permission": {
+        "empty": "Nessun filtro",
+        "none": "Nessuno",
+        "limited": "Limitato",
+        "observer": "Osservatore",
+        "owner": "Proprietario",
+        "onlyobserver": "Solo Osservatore",
+        "onlylimited": "Solo Limitato"
+      },
+      "hidechat": {
+        "name": "Nascondi scheda · Chat",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidecombat": {
+        "name": "Nascondi scheda · Combattimento",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidescenes": {
+        "name": "Nascondi scheda · Scene",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hideplaceables": {
+        "name": "Nascondi scheda · Elementi della scena",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hideactors": {
+        "name": "Nascondi scheda · Attori",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hideitems": {
+        "name": "Nascondi scheda · Oggetti",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidejournal": {
+        "name": "Nascondi scheda · Diari",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidetables": {
+        "name": "Nascondi scheda · Tabelle",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidecards": {
+        "name": "Nascondi scheda · Carte",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidemacros": {
+        "name": "Nascondi scheda · Macro",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hideplaylists": {
+        "name": "Nascondi scheda · Playlist",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidecompendium": {
+        "name": "Nascondi scheda · Compendi",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      },
+      "hidesettings": {
+        "name": "Nascondi scheda · Impostazioni",
+        "hint": "Nascondi questa scheda della barra laterale ai giocatori."
+      }
+    },
+    "label": {
+      "hide-entity": "Nascondi voce",
+      "show-entity": "Mostra voce",
+      "unhide-entity": "Rimuovi eccezione di visibilità",
+      "hide-folder": "Nascondi le voci in questa cartella",
+      "show-folder": "Mostra le voci in questa cartella",
+      "unhide-folder": "Rimuovi le eccezioni delle voci in questa cartella",
+      "hide-folder-only": "Nascondi questa cartella",
+      "unhide-folder-only": "Mostra questa cartella"
+    },
+    "dialogs": {
+      "resetsettings": {
+        "title": "Ripristina impostazioni",
+        "content": "Ripristinare le impostazioni del mondo? Le eccezioni su cartelle e documenti saranno conservate.",
+        "confirm": "Ripristina",
+        "cancel": "Annulla"
+      }
+    }
+  }
+}

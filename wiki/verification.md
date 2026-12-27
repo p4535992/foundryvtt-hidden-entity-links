@@ -15,16 +15,18 @@ After [local setup](development.md#local-setup), run `npm run check`. The manual
 
 Use `npm run check:workflows` for a quick local check of the GitHub Actions files. The [release guide](releasing.md) covers ZIP verification.
 
-## Foundry 12 walkthrough
+## Foundry 14 walkthrough
 
-Use a separate world with libWrapper, socketlib and Hidden Entity Links enabled. Sign in as a GM and a player on separate clients. Use disposable documents for scene tests.
+Use a separate world with only Hidden Entity Links enabled. Sign in as a GM and a player on separate clients. Use disposable documents for scene tests.
 
 1. Give the player **Limited** ownership of a test actor and **Observer** ownership of a second actor. Put both in one folder and link the first from a journal entry the player can read.
-2. Enable actor hiding, select **LIMITED** and reload both clients. The player should see only the second actor in the directory. Test the journal link with the player's normal permissions.
-3. Use **Show entity** on the first actor, then **Unhide/Unshow entity**. Verify that the player sees the actor and then returns to the filtered view. Use **Hide entity** on the second actor and check the GM marker.
+2. In **Edit visibility → Actors**, enable the rules and choose **Limited and below**. The first actor should disappear and its journal link should be masked.
+3. Use **Show entity** on the first actor, then **Clear visibility override**. Verify that the player sees the actor and then returns to the filtered view. Use **Hide entity** on the second actor and check the GM marker.
 4. Test **Hide this folder** and **Unhide this folder**. Confirm that the document overrides survive. Compare this with the bulk folder actions.
-5. Turn on link disguise and raise its minimum permission to **Observer**. The first actor's link should become plain text for the player.
-6. Test hidden tabs, soundtrack controls and scene navigation on the player client. Check the [scene ownership warning](configuration.md#scenes-and-navigation) before changing scene visibility.
-7. Reload both clients, check the browser console for errors and confirm the saved overrides still apply.
+5. Set the first actor’s link to **Active**. Turn on link disguise and raise its minimum permission to **Observer**. The first actor's link should become plain text for the player.
+6. Test hidden tabs, soundtrack controls and scene navigation on the player client. Compare the [scene settings](configuration.md#scenes-and-navigation) before and after each command. Ownership, navigation and names should stay identical.
+7. Hide folder entries recursively. Check an existing exception and a new document in a subfolder. Confirm that a masked label also appears in player chat.
+8. Disable the module and reload the player. Verify that the entry and link are back and native ownership is unchanged. Re-enable the module.
+9. Reload both clients, check the browser console for errors and confirm the saved overrides still apply.
 
-The automated runtime test uses substitutes for Foundry, libWrapper and socketlib. Run this walkthrough on the intended Foundry build before changing the manifest compatibility range.
+The Node test loads the built module with a simulated Foundry environment. The separate Foundry laboratory runs Playwright with two real sessions. Its Hidden Entity Links scenarios live under `foundryvtt-lab/scenarios/modules/hidden-entity-links/common/`. They create temporary documents and restore the settings they change. Use a disposable world and check the report for page errors.

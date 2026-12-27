@@ -4,13 +4,31 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Histori
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-27
+
+### Added
+
+- The editor previews the GM sidebar. Secret and Link only use distinct stripe directions, colors, icons and labels.
+- Added the English and Italian visibility editor, inherited defaults, per-player previews and read-only access indicators.
+- Standard content links in journals, sheets and chat now follow the selected link policy. Auto masks hidden entries, including pages inside a hidden journal. Use Link only to keep a direct link. Blocked journal references also prevent map note activation.
+- Added Foundry VTT 14 sidebar controls for Macros and Placeables and a character picker filter for actor folders.
+
+### Fixed
+
+- Hiding a scene now preserves its ownership, navigation setting and names. Review scenes changed by earlier releases to restore any previous values manually.
+- Showing a single item saves the override. Hiding the Actors tab leaves Items visible. Connected players see directory changes without reloading.
+- Restricted journal links keep their label as plain text in the player view. The original journal stays intact.
+
 ### Changed
 
+- Refresh only the changed rows in the sidebar and its popouts. Repeated links to the same UUID share one access check per sheet render.
+- Target Foundry VTT 14 and use native directory menus, document updates and ApplicationV2 render hooks. Existing world settings and document overrides retain their keys.
 - Reorganized the player guide, permission examples, API reference and development instructions.
 - Moved builds and release packaging to the JavaScript module template. Developers should follow the [new setup instructions](wiki/development.md#local-setup).
 
 ### Removed
 
+- Removed the libWrapper and socketlib requirements.
 - Retired the Svelte build configuration, Husky hooks and automatic build on release publication.
 
 ## [12.0.0] - 2024-08-24

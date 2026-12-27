@@ -5,20 +5,25 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runBuild } from "../build/build.js";
+import { hideNavigation, markerKind, ruleContext } from "../src/scripts/visibility.js";
 import { MODULE_ID } from "../src/scripts/constants.js";
 import { HiddenEntityLinkPermissions } from "../src/scripts/hidden-entity-link-models.js";
 
-test("the production bundle registers the Foundry 12 visibility API and refreshes actor directories", async (t) => {
+test("the production bundle registers the Foundry 14 visibility rules and native GM commands", async (t) => {
   const outRoot = await fs.mkdtemp(path.join(os.tmpdir(), "hidden-entity-links-"));
   t.after(() => fs.rm(outRoot, { recursive: true, force: true }));
   await runBuild({ outRoot });
   const dir = path.join(outRoot, MODULE_ID);
   const manifest = JSON.parse(await fs.readFile(path.join(dir, "module.json"), "utf8"));
-  assert.deepEqual(
-    manifest.relationships.requires.map(({ id }) => id),
-    ["lib-wrapper", "socketlib"],
-  );
+  assert.deepEqual(manifest.relationships.requires, []);
+  assert.equal(manifest.socket, false);
+  assert.deepEqual(manifest.compatibility, { minimum: "14", verified: "14", maximum: "14" });
   const translations = JSON.parse(await fs.readFile(path.join(dir, manifest.languages[0].path), "utf8"));
+  const italian = JSON.parse(
+    await fs.readFile(path.join(dir, manifest.languages.find((lang) => lang.lang === "it").path), "utf8"),
+  );
+  for (const key of Object.keys(translations[MODULE_ID].panel))
+    assert.equal(typeof italian[MODULE_ID].panel[key], "string", key);
   function localize(key) {
     const value = key.split(".").reduce((object, part) => object?.[part], translations);
     assert.equal(typeof value, "string", "Missing translation for " + key);
@@ -26,16 +31,15 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
   }
 
   const hooks = new Map();
-  const wrappers = new Map();
-  const handlers = new Map();
   const settings = new Map();
-  const socket = { register: (name, action) => handlers.set(name, action), executeForEveryone: t.mock.fn() };
+  const onChange = new Map();
+  const frames = [];
   const entry = {};
   const player = { id: "player", isGM: false };
   const gm = { id: "gm", isGM: true };
   const levels = { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 };
   class Actor {
-    static documentName = "Actor";
+    documentName = "Actor";
     uuid = "Actor.merchant";
     flags = { [MODULE_ID]: {} };
     ownership = levels.LIMITED;
@@ -60,12 +64,8 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
       [player.id, player],
       [gm.id, gm],
     ]),
-    actors: new Map([["merchant", actor]]),
-    modules: new Map([
-      [MODULE_ID, entry],
-      ["socketlib", { active: true }],
-      ["lib-wrapper", { active: true }],
-    ]),
+    collections: new Map([["Actor", new Map([["merchant", actor]])]]),
+    modules: new Map([[MODULE_ID, entry]]),
     i18n: { localize },
     settings: {
       registerMenu() {},
@@ -74,6 +74,7 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
         localize(options.name);
         localize(options.hint);
         settings.set(key, options.default);
+        onChange.set(key, options.onChange);
       },
       get(id, key) {
         assert.equal(id, MODULE_ID);
@@ -83,15 +84,20 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
     },
   };
   const globals = {
-    Actor,
     game,
-    FormApplication: class {},
+    ui: {},
+    requestAnimationFrame: (callback) => frames.push(callback),
     Hooks: { once: (key, fn) => hooks.set(key, fn), on: (key, fn) => hooks.set(key, fn) },
     CONST: { DOCUMENT_OWNERSHIP_LEVELS: levels },
-    foundry: { utils: { hasProperty: (object, key) => key.split(".").reduce((o, k) => o?.[k], object) !== undefined } },
-    fromUuidSync: (uuid) => (uuid === actor.uuid ? actor : undefined),
-    socketlib: { registerModule: t.mock.fn(() => socket) },
-    libWrapper: { register: (id, name, fn) => wrappers.set(name, fn) },
+    foundry: {
+      applications: { api: { ApplicationV2: class {}, DialogV2: class {} } },
+      utils: {
+        fromUuidSync: (uuid) => {
+          if (uuid === "bad") throw Error("malformed UUID");
+          if (uuid === actor.uuid) return actor;
+        },
+      },
+    },
   };
   Object.assign(globalThis, globals);
   t.after(() => {
@@ -100,16 +106,17 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
 
   await import(pathToFileURL(path.join(dir, manifest.esmodules[0])).href);
   hooks.get("init")();
-  hooks.get("socketlib.ready")();
-  assert.equal(globals.socketlib.registerModule.mock.callCount(), 1);
-  assert.equal(entry.socket, socket);
-  assert.ok(handlers.has("renderSpecificSidebar"));
-  settings.set("hide-actors", true);
-  hooks.get("setup")();
   hooks.get("ready")();
   const menu = [];
-  hooks.get("getActorDirectoryEntryContext")(null, menu);
-  const row = { data: () => "merchant" };
+  const app = { documentName: "Actor", collection: game.collections.get("Actor") };
+  hooks.get("getActorContextOptions")(app, menu);
+  const row = { closest: () => ({ dataset: { entryId: "merchant" } }) };
+  assert.equal(menu.length, 4);
+  assert.deepEqual(
+    menu.filter((option) => option.visible(row)).map((option) => localize(option.label)),
+    ["Visibility and links"],
+  );
+  settings.set("hide-actors", true);
   const checked = () => entry.api.isHidden(actor.uuid, player.id);
 
   for (const [rule, expected] of Object.entries({
@@ -130,24 +137,229 @@ test("the production bundle registers the Foundry 12 visibility API and refreshe
 
   actor.ownership = levels.LIMITED;
   settings.set("level-permission-actors", HiddenEntityLinkPermissions.LIMITED);
-  const visible = wrappers.get("Actor.prototype.visible");
   const select = async (label) => {
-    const action = menu.find(({ name }) => name === label);
-    assert.ok(action.condition(row));
-    await action.callback(row);
+    const action = menu.find((option) => localize(option.label) === label);
+    assert.ok(action.visible(row));
+    await action.onClick({}, row);
+    assert.equal(action.visible(row), false);
   };
   await select("Show entity");
   assert.equal(checked(), false);
-  await select("Unhide/Unshow entity");
+  await select("Clear visibility override");
   assert.equal(checked(), true);
   settings.set("level-permission-actors", HiddenEntityLinkPermissions.EMPTY);
   await select("Hide entity");
   assert.equal(checked(), true);
   assert.equal(entry.api.isHidden(actor.uuid, gm.id), false);
   assert.equal(entry.api.isHidden(actor.uuid, gm.id, true), true);
-  assert.equal(visible.call(actor), true);
+  assert.equal(entry.api.isHidden("bad", player.id), false);
+  assert.equal(entry.api.isHidden(actor.uuid, "unknown"), false);
+  settings.set("hide-actors", false);
+  assert.equal(checked(), false);
+  settings.set("hide-actors", true);
+  actor.pack = "world.examples";
+  assert.equal(checked(), false);
   game.user = player;
-  assert.equal(visible.call(actor), false);
-  assert.equal(socket.executeForEveryone.mock.callCount(), 3);
-  assert.deepEqual(socket.executeForEveryone.mock.calls[0].arguments, ["renderSpecificSidebar", "Actor"]);
+  assert.ok(menu.every((option) => !option.visible(row)));
+  const playerMenu = [];
+  hooks.get("getActorContextOptions")(app, playerMenu);
+  assert.equal(playerMenu.length, 0);
+
+  await t.test("one frame updates only the changed rows in the directory and its popout", () => {
+    game.ready = true;
+    const actors = app.collection;
+    const docs = ["one", "two", "untouched"].map((id) => Object.assign(new Actor(), { id }));
+    for (const doc of docs) actors.set(doc.id, doc);
+    const makeDirectory = () => {
+      const rows = docs.map((doc) => ({
+        getAttribute: () => doc.id,
+        dataset: {},
+        classList: { toggle: t.mock.fn(), remove: t.mock.fn() },
+      }));
+      const element = { querySelectorAll: t.mock.fn(() => rows), contains: (row) => rows.includes(row) };
+      const directory = { ...app, element, rendered: true, tabName: "actors" };
+      hooks.get("renderDocumentDirectory")(directory, element);
+      return { directory, rows };
+    };
+    const main = makeDirectory();
+    const popout = makeDirectory();
+    actors.directory = main.directory;
+    globals.ui.sidebar = { popouts: { actors: popout.directory } };
+    const notify = hooks.get("updateActor");
+    docs[0].setFlag(MODULE_ID, "hidden", true);
+    notify(docs[0], { flags: { [MODULE_ID]: { hidden: true } } });
+    notify(docs[0], { ownership: { default: 1 } });
+    notify(docs[1], { ownership: { default: 2 } });
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    for (const { directory, rows } of [main, popout]) {
+      assert.equal(directory.element.querySelectorAll.mock.callCount(), 1);
+      assert.deepEqual(
+        rows.map((row) => row.classList.toggle.mock.callCount()),
+        [2, 2, 1],
+      );
+      assert.equal(rows[0].classList.toggle.mock.calls.at(-1).arguments[1], true);
+    }
+
+    onChange.get("debug")();
+    onChange.get("hide-soundtracks")();
+    onChange.get("hideactors")();
+    assert.equal(frames.length, 0);
+    assert.equal(main.directory.element.querySelectorAll.mock.callCount(), 1);
+
+    // Foundry may replace a row or omit documents that this user cannot see.
+    const original = main.rows[0];
+    const replacement = { ...original, classList: { toggle: t.mock.fn(), remove: t.mock.fn() } };
+    main.rows[0] = replacement;
+    notify(docs[0], { ownership: { default: 1 } });
+    for (const id of ["absent1", "absent2"]) {
+      notify(Object.assign(new Actor(), { id }), { ownership: { default: 1 } });
+    }
+    frames.shift()();
+    assert.equal(main.directory.element.querySelectorAll.mock.callCount(), 2);
+    assert.equal(original.classList.toggle.mock.callCount(), 2);
+    assert.equal(replacement.classList.toggle.mock.callCount(), 1);
+    assert.equal(main.rows[2].classList.toggle.mock.callCount(), 1);
+
+    notify(docs[1], { ownership: { default: 1 } });
+    settings.set("hide-actors", false);
+    onChange.get("hide-actors")();
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    assert.equal(main.rows[0].classList.remove.mock.callCount(), 1);
+    notify(docs[0], { ownership: { default: 2 } });
+    assert.equal(frames.length, 0);
+  });
+
+  await t.test("repeated sheet links resolve once per render and recheck changed permissions", () => {
+    settings.set("disguise-unreachable-links", true);
+    const resolve = t.mock.method(globals.foundry.utils, "fromUuidSync");
+    const link = {
+      dataset: { uuid: actor.uuid },
+      closest: () => null,
+      textContent: "merchant",
+      ownerDocument: { createElement: () => ({}) },
+      replaceWith: t.mock.fn(),
+    };
+    const sheet = { querySelectorAll: () => [link, link] };
+    const render = hooks.get("renderJournalEntrySheet");
+    delete actor.pack;
+    actor.unsetFlag(MODULE_ID, "hidden");
+    actor.ownership = levels.OBSERVER;
+    render({}, sheet);
+    assert.equal(resolve.mock.callCount(), 1);
+    assert.equal(link.replaceWith.mock.callCount(), 0);
+    actor.ownership = levels.NONE;
+    render({}, sheet);
+    assert.equal(resolve.mock.callCount(), 2);
+    assert.equal(link.replaceWith.mock.callCount(), 2);
+  });
+  await t.test("draft and inherited GM markers distinguish a masked link from a usable link", () => {
+    settings.set("hide-actors", true);
+    const folder = Object.assign(new Actor(), { documentName: "Folder", uuid: "Folder.harbour", type: "Actor" });
+    const doc = Object.assign(new Actor(), { folder });
+    const marker = () => markerKind(doc, ruleContext("Actor"));
+    assert.equal(marker(), null);
+    settings.set("level-permission-actors", HiddenEntityLinkPermissions.ONLY_OBSERVER);
+    assert.equal(marker(), null);
+    folder.setFlag(MODULE_ID, "rules", { list: "hide", link: "auto" });
+    assert.equal(marker(), "secret");
+    const draft = { type: "Actor", scope: doc, rule: { link: "allow" }, enabled: true, filter: 0 };
+    assert.equal(markerKind(doc, ruleContext("Actor", draft)), "merchant");
+    assert.equal(marker(), "secret");
+    doc.setFlag(MODULE_ID, "link", "allow");
+    assert.equal(marker(), "merchant");
+    doc.setFlag(MODULE_ID, "hidden", false);
+    assert.equal(marker(), "show");
+    folder.setFlag(MODULE_ID, "hidden", true);
+    assert.equal(marker(), "merchant");
+    doc.setFlag(MODULE_ID, "link", "text");
+    assert.equal(marker(), "text");
+    settings.set("hide-actors", false);
+    assert.equal(marker(), null);
+  });
+  await t.test("folder defaults, independent link choices and hidden paths preserve ownership", () => {
+    settings.set("hide-actors", true);
+    settings.set("level-permission-actors", 0);
+    settings.set("rules", { world: { link: "auto" }, Actor: { list: "show" } });
+    actor.ownership = levels.OBSERVER;
+    const parent = Object.assign(new Actor(), { documentName: "Folder", uuid: "Folder.parent", type: "Actor" });
+    const child = Object.assign(new Actor(), {
+      documentName: "Folder",
+      uuid: "Folder.child",
+      type: "Actor",
+      folder: parent,
+    });
+    const view = () => entry.api.explainVisibility(actor.uuid, player.id);
+    actor.folder = child;
+    parent.setFlag(MODULE_ID, "rules", { list: "hide", deep: false });
+    assert.equal(view().link, "allow");
+    parent.setFlag(MODULE_ID, "rules", { list: "hide", deep: true });
+    assert.equal(view().listSource, parent.uuid);
+    assert.equal(view().link, "mask");
+    child.setFlag(MODULE_ID, "rules", { link: "text" });
+    assert.equal(view().link, "text");
+    assert.equal(view().linkSource, child.uuid);
+    actor.setFlag(MODULE_ID, "link", "allow");
+    assert.equal(view().directoryHidden, true);
+    assert.equal(view().link, "allow");
+    actor.setFlag(MODULE_ID, "hidden", false);
+    assert.equal(view().directoryHidden, false);
+    parent.setFlag(MODULE_ID, "hidden", true);
+    assert.equal(view().blockedBy, parent.uuid);
+    assert.equal(view().hidden, false);
+    assert.equal(view().directoryHidden, true);
+    actor.unsetFlag(MODULE_ID, "link");
+    child.unsetFlag(MODULE_ID, "rules");
+    assert.equal(view().link, "mask");
+    assert.equal(entry.api.explainVisibility(actor.uuid, gm.id).link, "allow");
+    assert.equal(actor.ownership, levels.OBSERVER);
+    delete actor.folder;
+    assert.equal(view().link, "allow");
+    settings.set("hideactors", true);
+    assert.equal(view().directoryHidden, true);
+    assert.equal(view().link, "allow");
+    settings.set("hideactors", false);
+    settings.set("rules", {});
+    actor.unsetFlag(MODULE_ID, "hidden");
+    settings.set("hide-actors", false);
+  });
+});
+
+test("scene navigation respects its own switches and leaves scene data untouched", (t) => {
+  const values = new Map([
+    ["hide-scenes", true],
+    ["hide-scenes-nav", false],
+    ["level-permission-scenes-nav", HiddenEntityLinkPermissions.OWNER],
+  ]);
+  globalThis.game = { settings: { get: (_namespace, key) => values.get(key) } };
+  globalThis.CONST = { DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 } };
+  t.after(() => {
+    delete globalThis.game;
+    delete globalThis.CONST;
+  });
+  const player = { isGM: false };
+  const gm = { isGM: true };
+  let flag = false;
+  const scene = Object.freeze({
+    navigation: true,
+    ownership: Object.freeze({ default: 2 }),
+    getFlag: (namespace, key) => {
+      assert.equal(namespace, MODULE_ID);
+      assert.equal(key, "hidden");
+      return flag;
+    },
+  });
+  assert.equal(hideNavigation(scene, player), true);
+  values.set("hide-scenes-nav", true);
+  assert.equal(hideNavigation(scene, player), false);
+  flag = undefined;
+  assert.equal(hideNavigation(scene, player), true);
+  values.set("level-permission-scenes-nav", HiddenEntityLinkPermissions.EMPTY);
+  assert.equal(hideNavigation(scene, player), false);
+  flag = true;
+  assert.equal(hideNavigation(scene, player), true);
+  assert.equal(hideNavigation(scene, gm), false);
+  values.set("hide-scenes", false);
+  assert.equal(hideNavigation(scene, player), false);
 });

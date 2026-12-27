@@ -13,7 +13,7 @@ What did the GM see? What did the player see?
 ### Context
 
 - Foundry version and game system version
-- Hidden Entity Links, libWrapper and socketlib versions
+- Hidden Entity Links version
 - Browser and hosting environment
 - Document type, player ownership, folder and explicit Hide or Show overrides
 - Relevant module settings and any other active modules
@@ -30,4 +30,4 @@ What should have happened?
 
 ### Screenshots and diagnostics
 
-For styling issues, include a screenshot and the active theme. For errors, enable **Enable debugging**, reproduce the problem and copy relevant messages from the browser console (F12). Remove private world data before posting.
+For styling issues, include a screenshot and the active theme. For errors, enable **Log startup details**, reproduce the problem and copy relevant messages from the browser console (F12). Remove private world data before posting.

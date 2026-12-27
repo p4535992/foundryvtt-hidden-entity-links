@@ -1,445 +1,83 @@
 import { MODULE_ID } from "./constants.js";
-import Logger from "./logger.js";
+import { registerPanel } from "./panel.js";
+import { directories, sidebarTabs } from "./hidden-entity-link-models.js";
 
-/** Register visibility settings and the reset dialog with Foundry. */
-export const registerSettings = function () {
-  game.settings.registerMenu(MODULE_ID, "resetAllSettings", {
-    name: `${MODULE_ID}.setting.reset.name`,
-    hint: `${MODULE_ID}.setting.reset.hint`,
-    icon: "fas fa-coins",
-    type: ResetSettingsDialog,
-    restricted: true,
-  });
+function actorFolders() {
+  const choices = { "": game.i18n.localize(MODULE_ID + ".setting.allActorFolders") };
+  for (const folder of game.folders?.contents ?? []) {
+    if (folder.type === "Actor") choices[folder.id] = folder.name;
+  }
+  return choices;
+}
 
-  game.settings.register(MODULE_ID, "specificFolderActorsOnPlayerList", {
-    name: `${MODULE_ID}.setting.specificFolderActorsOnPlayerList.name`,
-    hint: `${MODULE_ID}.setting.specificFolderActorsOnPlayerList.hint`,
-    scope: "world",
-    type: String,
-    choices: () => {
-      const folders = game.actors.directory.folders.sort((a, b) => a.name.localeCompare(b.name));
-      const arrObj = {};
-      arrObj[""] = "Select a actor folder";
-      Object.entries(folders).reduce((folder, [, v]) => {
-        folder[v.id] = v.name;
-        arrObj[v.id] = v.name;
-        return folder;
-      }, {});
-      return arrObj;
-    },
-    default: 0,
-    config: true,
-    // onChange: (s) => {},
-    requiresReload: true,
-  });
-
-  // =====================================================================
-  game.settings.register(MODULE_ID, "hide-actors", {
-    name: `${MODULE_ID}.setting.hide-actors.name`,
-    hint: `${MODULE_ID}.setting.hide-actors.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "level-permission-actors", {
-    name: `${MODULE_ID}.setting.level-permission-actors.name`,
-    hint: `${MODULE_ID}.setting.level-permission-actors.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "hide-items", {
-    name: `${MODULE_ID}.setting.hide-items.name`,
-    hint: `${MODULE_ID}.setting.hide-items.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "level-permission-items", {
-    name: `${MODULE_ID}.setting.level-permission-items.name`,
-    hint: `${MODULE_ID}.setting.level-permission-items.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "hide-journals", {
-    name: `${MODULE_ID}.setting.hide-journals.name`,
-    hint: `${MODULE_ID}.setting.hide-journals.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "level-permission-journals", {
-    name: `${MODULE_ID}.setting.level-permission-journals.name`,
-    hint: `${MODULE_ID}.setting.level-permission-journals.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "hide-rolltables", {
-    name: `${MODULE_ID}.setting.hide-rolltables.name`,
-    hint: `${MODULE_ID}.setting.hide-rolltables.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "level-permission-rolltables", {
-    name: `${MODULE_ID}.setting.level-permission-rolltables.name`,
-    hint: `${MODULE_ID}.setting.level-permission-rolltables.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "hide-cards", {
-    name: `${MODULE_ID}.setting.hide-cards.name`,
-    hint: `${MODULE_ID}.setting.hide-cards.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "level-permission-cards", {
-    name: `${MODULE_ID}.setting.level-permission-cards.name`,
-    hint: `${MODULE_ID}.setting.level-permission-cards.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "hide-scenes", {
-    name: `${MODULE_ID}.setting.hide-scenes.name`,
-    hint: `${MODULE_ID}.setting.hide-scenes.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hide-scenes-nav", {
-    name: `${MODULE_ID}.setting.hide-scenes-nav.name`,
-    hint: `${MODULE_ID}.setting.hide-scenes-nav.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  // game.settings.register(MODULE_ID, 'level-permission-scenes', {
-  //   name: `${MODULE_ID}.setting.level-permission-scenes.name`,
-  //   hint: `${MODULE_ID}.setting.level-permission-scenes.hint`,
-  //   scope: 'world',
-  //   config: true,
-  //   default: 0,
-  //   type: Number,
-  //   choices: {
-  //  0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-  //  1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-  //  2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-  //  3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-  //  4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-  //  5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-  //  6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-  //   },
-  // });
-  game.settings.register(MODULE_ID, "level-permission-scenes-nav", {
-    name: `${MODULE_ID}.setting.level-permission-scenes-nav.name`,
-    hint: `${MODULE_ID}.setting.level-permission-scenes-nav.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "level-permission-scenes-nav-name", {
-    name: `${MODULE_ID}.setting.level-permission-scenes-nav-name.name`,
-    hint: `${MODULE_ID}.setting.level-permission-scenes-nav-name.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-      5: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlylimited`),
-      6: game.i18n.localize(`${MODULE_ID}.setting.level-permission.onlyobserver`),
-    },
-  });
-  game.settings.register(MODULE_ID, "no-background-only-symbol", {
-    name: `${MODULE_ID}.setting.no-background-only-symbol.name`,
-    hint: `${MODULE_ID}.setting.no-background-only-symbol.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "disguise-unreachable-links", {
-    name: `${MODULE_ID}.setting.disguise-unreachable-links.name`,
-    hint: `${MODULE_ID}.setting.disguise-unreachable-links.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-  });
-  game.settings.register(MODULE_ID, "level-permission-disguise-unreachable-links", {
-    name: `${MODULE_ID}.setting.level-permission-disguise-unreachable-links.name`,
-    hint: `${MODULE_ID}.setting.level-permission-disguise-unreachable-links.hint`,
-    scope: "world",
-    config: true,
-    default: 0,
-    type: Number,
-    choices: {
-      0: game.i18n.localize(`${MODULE_ID}.setting.level-permission.empty`),
-      1: game.i18n.localize(`${MODULE_ID}.setting.level-permission.none`),
-      2: game.i18n.localize(`${MODULE_ID}.setting.level-permission.limited`),
-      3: game.i18n.localize(`${MODULE_ID}.setting.level-permission.observer`),
-      4: game.i18n.localize(`${MODULE_ID}.setting.level-permission.owner`),
-    },
-  });
-  game.settings.register(MODULE_ID, "add-css-unhideshow", {
-    name: `${MODULE_ID}.setting.add-css-unhideshow.name`,
-    hint: `${MODULE_ID}.setting.add-css-unhideshow.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "disable-voices", {
-    name: `${MODULE_ID}.setting.disable-voices.name`,
-    hint: `${MODULE_ID}.setting.disable-voices.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hide-soundtracks", {
-    name: `${MODULE_ID}.setting.hide-soundtracks.name`,
-    hint: `${MODULE_ID}.setting.hide-soundtracks.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  // ========================================================================
-  game.settings.register(MODULE_ID, "hidechat", {
-    name: `${MODULE_ID}.setting.hidechat.name`,
-    hint: `${MODULE_ID}.setting.hidechat.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidecombat", {
-    name: `${MODULE_ID}.setting.hidecombat.name`,
-    hint: `${MODULE_ID}.setting.hidecombat.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidescenes", {
-    name: `${MODULE_ID}.setting.hidescenes.name`,
-    hint: `${MODULE_ID}.setting.hidescenes.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hideactors", {
-    name: `${MODULE_ID}.setting.hideactors.name`,
-    hint: `${MODULE_ID}.setting.hideactors.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hideitems", {
-    name: `${MODULE_ID}.setting.hideitems.name`,
-    hint: `${MODULE_ID}.setting.hideitems.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidejournal", {
-    name: `${MODULE_ID}.setting.hidejournal.name`,
-    hint: `${MODULE_ID}.setting.hidejournal.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidetables", {
-    name: `${MODULE_ID}.setting.hidetables.name`,
-    hint: `${MODULE_ID}.setting.hidetables.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidecards", {
-    name: `${MODULE_ID}.setting.hidecards.name`,
-    hint: `${MODULE_ID}.setting.hidecards.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hideplaylists", {
-    name: `${MODULE_ID}.setting.hideplaylists.name`,
-    hint: `${MODULE_ID}.setting.hideplaylists.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidecompendium", {
-    name: `${MODULE_ID}.setting.hidecompendium.name`,
-    hint: `${MODULE_ID}.setting.hidecompendium.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(MODULE_ID, "hidesettings", {
-    name: `${MODULE_ID}.setting.hidesettings.name`,
-    hint: `${MODULE_ID}.setting.hidesettings.hint`,
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    // onChange: (_) => {
-    //   window.location.reload();
-    // },
-    requiresReload: true,
-  });
-  // ========================================================================
-  game.settings.register(MODULE_ID, "debug", {
-    name: `${MODULE_ID}.setting.debug.name`,
-    hint: `${MODULE_ID}.setting.debug.hint`,
-    scope: "client",
-    config: true,
-    default: false,
-    type: Boolean,
-  });
-};
-
-class ResetSettingsDialog extends FormApplication {
-  constructor(...args) {
-    //@ts-ignore
-    super(...args);
-    //@ts-ignore
-    return new Dialog({
-      title: game.i18n.localize(`${MODULE_ID}.dialogs.resetsettings.title`),
-      content:
-        '<p style="margin-bottom:1rem;">' + game.i18n.localize(`${MODULE_ID}.dialogs.resetsettings.content`) + "</p>",
-      buttons: {
-        confirm: {
-          icon: '<i class="fas fa-check"></i>',
-          label: game.i18n.localize(`${MODULE_ID}.dialogs.resetsettings.confirm`),
-          callback: async () => {
-            const worldSettings = game.settings.storage
-              ?.get("world")
-              ?.filter((setting) => setting.key.startsWith(`${MODULE_ID}.`));
-            for (let setting of worldSettings) {
-              Logger.log(`Reset setting '${setting.key}'`);
-              await setting.delete();
-            }
-            //window.location.reload();
-          },
-        },
-        cancel: {
-          icon: '<i class="fas fa-times"></i>',
-          label: game.i18n.localize(`${MODULE_ID}.dialogs.resetsettings.cancel`),
-        },
-      },
-      default: "cancel",
+/** Reuse the existing world keys so upgraded worlds keep their visibility rules. */
+export function registerSettings(refresh) {
+  registerPanel();
+  const names = ["empty", "none", "limited", "observer", "owner", "onlylimited", "onlyobserver"];
+  const choices = Object.fromEntries(
+    names.map((name, index) => [index, MODULE_ID + ".setting.level-permission." + name]),
+  );
+  const register = (key, options = {}) =>
+    game.settings.register(MODULE_ID, key, {
+      name: MODULE_ID + ".setting." + key + ".name",
+      hint: MODULE_ID + ".setting." + key + ".hint",
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: false,
+      onChange: () => refresh(key),
+      ...options,
     });
+  const permission = { type: Number, choices, default: 0 };
+  register("rules", { config: false, type: Object, default: {} });
+  for (const group of Object.values(directories)) {
+    register("hide-" + group, { config: false });
+    if (group !== "scenes") register("level-permission-" + group, { ...permission, config: false });
   }
+  register("hide-scenes-nav", { config: false });
+  register("level-permission-scenes-nav", permission);
+  register("level-permission-scenes-nav-name", permission);
+  register("specificFolderActorsOnPlayerList", { type: String, choices: actorFolders, default: "" });
+  register("no-background-only-symbol");
+  register("add-css-unhideshow");
+  register("disable-voices");
+  register("disguise-unreachable-links");
+  register("level-permission-disguise-unreachable-links", {
+    ...permission,
+    choices: Object.fromEntries(Object.entries(choices).slice(0, 5)),
+  });
+  register("hide-soundtracks");
+  for (const tab of sidebarTabs) register("hide" + tab);
+  register("debug", { scope: "client" });
 
-  async _updateObject() {
-    // do nothing
+  const dialog = MODULE_ID + ".dialogs.resetsettings.";
+  game.settings.registerMenu(MODULE_ID, "resetAllSettings", {
+    name: MODULE_ID + ".setting.reset.name",
+    label: MODULE_ID + ".setting.reset.label",
+    hint: MODULE_ID + ".setting.reset.hint",
+    icon: "fa-solid fa-arrow-rotate-left",
+    restricted: true,
+    type: class ResetSettingsDialog extends foundry.applications.api.DialogV2 {
+      constructor() {
+        super({
+          window: { title: dialog + "title" },
+          content: game.i18n.localize(dialog + "content"),
+          modal: true,
+          buttons: [
+            { action: "cancel", label: dialog + "cancel", default: true },
+            { action: "reset", label: dialog + "confirm", callback: resetWorldSettings },
+          ],
+        });
+      }
+    },
+  });
+}
+
+async function resetWorldSettings() {
+  if (!game.user.isGM) return;
+  for (const { namespace, key, scope, default: initial } of game.settings.settings.values()) {
+    if (namespace !== MODULE_ID || scope !== "world" || game.settings.get(MODULE_ID, key) === initial) continue;
+    await game.settings.set(MODULE_ID, key, initial);
   }
+  await game.settings.sheet.render({ force: false });
 }

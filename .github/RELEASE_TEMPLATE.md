@@ -2,7 +2,7 @@
 
 ## Installation
 
-Install **{{MODULE_ID}} {{VERSION}}** with **libWrapper** and **socketlib** enabled.
+Install **{{MODULE_ID}} {{VERSION}}** on **Foundry VTT 14**.
 
 In Foundry VTT, open **Add-on Modules → Install Module** and paste the URL of the **module.json attached to this release**.
 

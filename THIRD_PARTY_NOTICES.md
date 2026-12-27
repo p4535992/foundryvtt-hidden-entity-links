@@ -14,7 +14,7 @@ The [project license](LICENSE) covers Hidden Entity Links. The original module c
 
 Additional inspiration came from [Control Concealer](https://foundryvtt.com/packages/control-concealer) and [Snugug's Little Helpers](https://foundryvtt.com/packages/snugugs-little-helpers).
 
-[libWrapper](https://github.com/ruipin/fvtt-lib-wrapper) and [socketlib](https://github.com/manuelVo/foundryvtt-socketlib) are installed separately. Foundry Virtual Tabletop is subject to its own [license agreement](https://foundryvtt.com/article/license/).
+Earlier releases used [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper) and [socketlib](https://github.com/manuelVo/foundryvtt-socketlib). Version 14 uses Foundry's native hooks. Foundry Virtual Tabletop is subject to its own [license agreement](https://foundryvtt.com/article/license/).
 
 ## Build tools, workflows and tests
 

@@ -1,552 +1,233 @@
-import API from "./api.js";
 import { MODULE_ID } from "./constants.js";
+import { directories, sidebarTabs } from "./hidden-entity-link-models.js";
 import {
-  HiddenEntityLinkFlags,
-  HiddenEntityLinkPermissions,
-  HiddenEntityLinkState,
-} from "./hidden-entity-link-models.js";
+  ruleContext,
+  markerKind,
+  hiddenInPath,
+  hiddenByRule,
+  hideNavigation,
+  matchesFilter,
+  navigationRule,
+  setting,
+} from "./visibility.js";
 
-/** Apply document and folder visibility to rendered Foundry interfaces. */
-export class HiddenEntityLinks {
-  // /**
-  //  * For each folder
-  // */
-  // async function directoryRenderedHiddenFolderEntityLinks(obj, html, data) {
-  //   if (!game.user?.isGM){
-  //     return;
-  //   }
-  //   let collectionFolder = obj.folders;
-  //   let listFolder = html.find('li.directory-item.folder')
-  //   for (let liFolder of listFolder) {
-  //     liFolder = $(liFolder);
-  //     let folder = collectionFolder.find((f) => {
-  //       return f.id == liFolder.attr('data-folder-id');
-  //     });
-  //     if(folder){
-  //       let isHidden = folder.getFlag(mod, HiddenEntityLinkFlags.HIDDEN);
-  //       if (isHidden && liFolder.find('.hidden-entity-links').length <= 0) {
-  //         let div = $(
-  //           `<div class=MODULE_ID style="position:absolute;padding-left:20px;">
-  //             <i class="fa fa-fw" style="color:darkRed; text-shadow: 0 0 8px darkRed;"/>
-  //           </div>`,
-  //         );
-  //         liFolder.find('h3').before(div);
-  //       }
-  //     }
-  //   }
-  // }
+import { renderLinks } from "./links.js";
+const hidden = MODULE_ID + "-hidden";
+const marker = MODULE_ID + "-marker";
+const symbol = MODULE_ID + "-symbol";
 
-  /** Mark hidden folders for GMs and remove them from player directories. */
-  updateFolderHiddenEntityLinks = async function (_entityData, html, _data, _entities) {
-    const listFolder = html.find("li.directory-item.folder");
-    for (let liFolder of listFolder) {
-      liFolder = $(liFolder);
-      const folder = game.folders?.find((folderObject) => {
-        return folderObject.id === liFolder.attr("data-folder-id");
-      });
-      if (folder) {
-        const isHiddenByFlag = folder.getFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN);
-        if (isHiddenByFlag) {
-          if (game.user.isGM) {
-            const lifCreateEntry = liFolder.find(`.create-entry`);
-            const div = $(
-              `<a class="create-button ${MODULE_ID}-only-folder">
-                  <i class="fa fa-fw"/>
-                </a>`,
-            );
-            lifCreateEntry.after(div);
-          } else {
-            liFolder.remove();
-          }
-        }
-        // let list =
-        //   liFolder.find('li.directory-item.document')?.length > 0
-        //     ? liFolder.find('li.directory-item.document')
-        //     : liFolder.find('li.directory-item.entity');
-        // API.hiddenEntityLinks.updateHiddenEntityLinks(entityData, liFolder, undefined);
-      }
-    }
-  };
+// The sidebar and each popout have separate DOM trees. Never cache permission decisions.
+const indexes = new WeakMap();
 
-  /** Update the GM marker for a single document row. */
-  updateHiddenEntityLinks = async function (entityData, html, _data) {
-    const list =
-      html.find("li.directory-item.document")?.length > 0
-        ? html.find("li.directory-item.document")
-        : html.find("li.directory-item.entity");
-    for (let li of list) {
-      li = $(li);
-      if (entityData.id === li.attr("data-document-id") || entityData.id === li.attr("data-entity-id")) {
-        //let isHidden = data.flags[MODULE_ID]?.hidden; // why is undefined ??
-        const state = API._checkState(entityData);
-        if (state === HiddenEntityLinkState.HIDE) {
-          if (!game.user?.isGM) {
-            // do nothing
-          } else {
-            // let div = $(
-            //   `<div class=MODULE_ID style="position:absolute;padding-left:45px;">
-            //     <i class="fa fa-fw" style="color:darkRed; text-shadow: 0 0 8px darkRed;"/>
-            //   </div>`,
-            // );
-            // li.find('.entity-name').before(div);
-            if (entityData instanceof Scene || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-              if (li.find(`.${MODULE_ID}-scene`).length <= 0) {
-                const div = $(
-                  `<div class="${MODULE_ID}-scene">
-                    <i class="fa fa-fw"/>
-                  </div>`,
-                );
-                //li.find('.entity-name').after(div);
-                li.append(div);
-              }
-            } else {
-              if (!li.hasClass(MODULE_ID)) {
-                li.addClass(MODULE_ID);
-              }
-            }
-            // if (
-            //   entityData instanceof Scene ||
-            //   game.settings.get(MODULE_ID, 'no-background-only-symbol')
-            // ) {
-            li.find(`.${MODULE_ID}-scene-show`).remove();
-            li.find(`.${MODULE_ID}-scene-unhideshow`).remove();
-            // } else {
-            li.removeClass(`${MODULE_ID}-show`);
-            li.removeClass(`${MODULE_ID}-unhideshow`);
-            // }
-          }
-        } else if (state === HiddenEntityLinkState.SHOW) {
-          if (!game.user?.isGM) {
-            // do nothing
-          } else {
-            if (entityData instanceof Scene || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-              if (li.find(`.${MODULE_ID}-scene-show`).length <= 0) {
-                const div = $(
-                  `<div class="${MODULE_ID}-scene-show">
-                    <i class="fa fa-fw"/>
-                  </div>`,
-                );
-                //li.find('.entity-name').after(div);
-                li.append(div);
-              }
-            } else {
-              if (!li.hasClass(`${MODULE_ID}-show`)) {
-                li.addClass(`${MODULE_ID}-show`);
-              }
-            }
-            // if (
-            //   entityData instanceof Scene ||
-            //   game.settings.get(MODULE_ID, 'no-background-only-symbol')
-            // ) {
-            li.find(`.${MODULE_ID}-scene`).remove();
-            li.find(`.${MODULE_ID}-scene-unhideshow`).remove();
-            // } else {
-            li.removeClass(MODULE_ID);
-            li.removeClass(`${MODULE_ID}-unhideshow`);
-            // }
-          }
-        } else {
-          if (!game.user?.isGM) {
-            // do nothing
-          } else {
-            // li.find('.hidden-entity-links').remove();
-            // if (
-            //   entityData instanceof Scene ||
-            //   game.settings.get(MODULE_ID, 'no-background-only-symbol')
-            // ) {
-            li.find(`.${MODULE_ID}-scene`).remove();
-            li.find(`.${MODULE_ID}-scene-show`).remove();
-            // } else {
-            li.removeClass(MODULE_ID);
-            li.removeClass(`${MODULE_ID}-show`);
-            // }
-            if (game.settings.get(MODULE_ID, "add-css-unhideshow")) {
-              if (entityData instanceof Scene || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-                if (li.find(`.${MODULE_ID}-scene-unhideshow`).length <= 0) {
-                  const div = $(
-                    `<div class="${MODULE_ID}-scene-unhideshow">
-                      <i class="fa fa-fw"/>
-                    </div>`,
-                  );
-                  //li.find('.entity-name').after(div);
-                  li.append(div);
-                }
-              } else {
-                if (!li.hasClass(`${MODULE_ID}-unhideshow`)) {
-                  li.addClass(`${MODULE_ID}-unhideshow`);
-                }
-              }
-            }
-          }
-        }
-        // ui.sidebar.render(true);
-        break;
-      }
-    }
-  };
+const badgeIcons = {
+  secret: "lock",
+  merchant: "link",
+  text: "font",
+  mask: "eye-slash",
+  hidden: "folder-closed",
+  show: "check",
+  inherit: "turn-up",
+};
+const badges = new WeakMap();
 
-  /**
-   * Apply folder and document markers when a directory is rendered.
-   */
-  directoryRenderedHiddenEntityLinks = async function (obj, html, data, entities) {
-    // const contextOptions = obj._getEntryContextOptions();
-    // let collection = obj.constructor.collection;
-    const collection = entities.directory?.documents;
-    if (!collection || collection.length === 0) {
-      return;
-    }
+function clearRow(row) {
+  row.classList.remove(hidden, marker, symbol);
+  delete row.dataset.helState;
+  delete row.dataset.helKind;
+  badges.get(row)?.remove();
+  badges.delete(row);
+}
 
-    API.hiddenEntityLinks.updateFolderHiddenEntityLinks(obj, html, data, entities);
-
-    const list =
-      html.find("li.directory-item.document")?.length > 0
-        ? html.find("li.directory-item.document")
-        : html.find("li.directory-item.entity");
-    for (let li of list) {
-      li = $(li);
-      const document = collection.find((d) => {
-        return d.id === li.attr("data-document-id") || d.id === li.attr("data-entity-id");
-      });
-      // let document = collection.get(li.attr("data-document-id"))
-      if (document) {
-        try {
-          // let isHidden = data.id == document.id && data.flags[MODULE_ID]?.hidden
-          //   ? data.flags[MODULE_ID]?.hidden
-          //   : document.getFlag(mod, HiddenEntityLinkFlags.HIDDEN);
-          // let isHidden = document.getFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN);
-          const state = API._checkState(document);
-          if (state === HiddenEntityLinkState.HIDE) {
-            if (!game.user?.isGM) {
-              //setProperty(document, 'visible', false);
-              // TODO why i must do this ?????
-              // li.hide();
-            } else {
-              // let div = $(
-              //   `<div class=MODULE_ID style="position:absolute;padding-left:45px;">
-              //     <i class="fa fa-fw" style="color:darkRed; text-shadow: 0 0 8px darkRed;"/>
-              //   </div>`,
-              // );
-              // li.find('.entity-name').before(div);
-              if (obj instanceof SceneDirectory || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-                if (li.find(`.${MODULE_ID}-scene`).length <= 0) {
-                  const div = $(
-                    `<div class="${MODULE_ID}-scene">
-                      <i class="fa fa-fw"/>
-                    </div>`,
-                  );
-                  //li.find('.entity-name').after(div);
-                  li.append(div);
-                }
-              } else {
-                if (!li.hasClass(MODULE_ID)) {
-                  li.addClass(MODULE_ID);
-                }
-              }
-            }
-          } else if (state === HiddenEntityLinkState.SHOW) {
-            if (!game.user?.isGM) {
-              //setProperty(document, 'visible', false);
-              // TODO why i must do this ?????
-              // li.hide();
-            } else {
-              // let div = $(
-              //   `<div class=MODULE_ID style="position:absolute;padding-left:45px;">
-              //     <i class="fa fa-fw" style="color:darkRed; text-shadow: 0 0 8px darkRed;"/>
-              //   </div>`,
-              // );
-              // li.find('.entity-name').before(div);
-              if (obj instanceof SceneDirectory || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-                if (li.find(`.${MODULE_ID}-scene-show`).length <= 0) {
-                  const div = $(
-                    `<div class="${MODULE_ID}-scene-show">
-                      <i class="fa fa-fw"/>
-                    </div>`,
-                  );
-                  //li.find('.entity-name').after(div);
-                  li.append(div);
-                }
-              } else {
-                if (!li.hasClass(`${MODULE_ID}-show`)) {
-                  li.addClass(`${MODULE_ID}-show`);
-                }
-              }
-            }
-          } else {
-            if (!game.user?.isGM) {
-              //setProperty(document, 'visible', true);
-              // TODO why i must do this ?????
-              // li.show();
-            } else {
-              if (game.settings.get(MODULE_ID, "add-css-unhideshow")) {
-                if (obj instanceof SceneDirectory || game.settings.get(MODULE_ID, "no-background-only-symbol")) {
-                  if (li.find(`.${MODULE_ID}-scene-unhideshow`).length <= 0) {
-                    const div = $(
-                      `<div class="${MODULE_ID}-scene-unhideshow">
-                        <i class="fa fa-fw"/>
-                      </div>`,
-                    );
-                    //li.find('.entity-name').after(div);
-                    li.append(div);
-                  }
-                } else {
-                  if (!li.hasClass(`${MODULE_ID}-unhideshow`)) {
-                    li.addClass(`${MODULE_ID}-unhideshow`);
-                  }
-                }
-              }
-            }
-          }
-        } catch {
-          // This is just a patch for a bug during the beta of the beta
-          // we can probably remove in the future
-        }
-      }
-    }
-  };
-
-  /** Replace inaccessible content links with their text for non-GM viewers. */
-  hideRenderedHiddenEntityLinks = function (_sheet, html, _data) {
-    if (!game.settings.get(MODULE_ID, "disguise-unreachable-links")) {
-      return;
-    }
-    // Only check for link visibility if NOT a gm
-    if (game.user?.isGM) {
-      return;
-    }
-    // Original link:
-    //     <a class="content-link" draggable="true" [ data-type="JournalEntry" | data-pack="packname" ] [ data-id="{id}" ] data-uuid="JournalEntry.{id}>">
-    //     <i class="fas fa-th-list">::before</i>
-    //     plain text
-    //     </a>
-    // If the "data-id" isn't observable by the current user, then replace with just "plain text"
-
-    // OLD FOUNDRYVTT 9
-    /*
-		html.find("a.entity-link")
-			.filter((index, a) => {
-				// This filter function needs to return true if the link is to be replaced by normal text
-				const dataentity = a.getAttribute("data-entity"); // RollTable, JournalEntry, Actor
-				if (!dataentity) {
-					// Compendium packs are only limited at the PACK level, not an individual document level
-					return game.packs.get(a.getAttribute("data-pack"))?.private;
-				}
-				const entity = HiddenEntityLinkTypeMap[dataentity];
-				if (!entity) {
-					Logger.warn(`checkRenderLinks#EntityMap does not have '${entity}'`);
-					return false;
-				}
-				if (
-					game.settings.get(MODULE_ID, "level-permission-disguise-unreachable-links") ===
-					HiddenEntityLinkPermissions.EMPTY
-				) {
-					const item = game[entity].get(a.getAttribute("data-id"));
-					return !item || !item.testUserPermission(game.user, "LIMITED");
-				} else {
-					const reference = game[entity].get(a.getAttribute("data-id"));
-					if (reference) {
-						// const perm = this._checkPermission(reference, game.user,'level-permission-disguise-unreachable-links');
-						// return perm;
-						const perm = game.settings.get(
-							MODULE_ID,
-							"level-permission-disguise-unreachable-links"
-						);
-						if (perm === HiddenEntityLinkPermissions.EMPTY) {
-							return !reference.testUserPermission(game.user, "LIMITED");
-						} else if (perm === HiddenEntityLinkPermissions.NONE) {
-							return !reference.testUserPermission(game.user, "NONE");
-						} else if (perm === HiddenEntityLinkPermissions.LIMITED) {
-							return !reference.testUserPermission(game.user, "LIMITED");
-						} else if (perm === HiddenEntityLinkPermissions.OBSERVER) {
-							return !reference.testUserPermission(game.user, "OBSERVER");
-						} else if (perm === HiddenEntityLinkPermissions.OWNER) {
-							return !reference.testUserPermission(game.user, "OWNER");
-						} else {
-							return false;
-						}
-					} else {
-						return true;
-					}
-				}
-			})
-			.replaceWith((index, a) => {
-				const pos = a.indexOf("</i> ");
-				return pos < 0 ? a : a.slice(pos + 5);
-			});
-        */
-    html
-      .find("a.content-link")
-      .filter((index, a) => {
-        // This filter function needs to return true if the link is to be replaced by normal text
-
-        // Firstly, check packs at the compendium level
-        const pack = a.getAttribute("data-pack");
-        if (pack) {
-          return game.packs.get(pack)?.private;
-        }
-        /*
-				const datatype = a.getAttribute("data-type"); // RollTable, JournalEntry, Actor
-				if (!datatype) return false;
-
-				const gametype = HiddenEntityLinkTypeMap[datatype];
-				if (!gametype) {
-					Logger.warn(`checkRenderLinks#TypeMap does not have '${datatype}'`);
-					return false;
-				}
-				let id = a.getAttribute("data-id");
-				if (!id) {
-					id = a.getAttribute("data-uuid").split(".").pop();
-				}
-				const item = game[gametype].get(id);
-				if (
-					game.settings.get(MODULE_ID, "level-permission-disguise-unreachable-links") ===
-					HiddenEntityLinkPermissions.EMPTY
-				) {
-					return !item || !item.testUserPermission(game.user, "LIMITED");
-				} else {
-					if (item) {
-						const perm = game.settings.get(
-							MODULE_ID,
-							"level-permission-disguise-unreachable-links"
-						);
-						if (perm === HiddenEntityLinkPermissions.EMPTY) {
-							return !item.testUserPermission(game.user, "LIMITED");
-						} else if (perm === HiddenEntityLinkPermissions.NONE) {
-							return !item.testUserPermission(game.user, "NONE");
-						} else if (perm === HiddenEntityLinkPermissions.LIMITED) {
-							return !item.testUserPermission(game.user, "LIMITED");
-						} else if (perm === HiddenEntityLinkPermissions.OBSERVER) {
-							return !item.testUserPermission(game.user, "OBSERVER");
-						} else if (perm === HiddenEntityLinkPermissions.OWNER) {
-							return !item.testUserPermission(game.user, "OWNER");
-						} else {
-							return false;
-						}
-					} else {
-						return true;
-					}
-				}
-                */
-        // Now we can use the uuid to check for general access to the relevant document
-        let uuid = a.getAttribute("data-uuid");
-        if (!uuid) {
-          return false;
-        }
-        //@ts-ignore
-        let doc = fromUuidSync(uuid);
-        if (!doc) {
-          return false;
-        }
-        if (
-          game.settings.get(MODULE_ID, "level-permission-disguise-unreachable-links") ===
-          HiddenEntityLinkPermissions.EMPTY
-        ) {
-          //@ts-ignore
-          return !doc || !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED);
-        } else {
-          if (doc) {
-            const perm = game.settings.get(MODULE_ID, "level-permission-disguise-unreachable-links");
-            if (perm === HiddenEntityLinkPermissions.EMPTY) {
-              //@ts-ignore
-              return !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED);
-            } else if (perm === HiddenEntityLinkPermissions.NONE) {
-              //@ts-ignore
-              return !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE);
-            } else if (perm === HiddenEntityLinkPermissions.LIMITED) {
-              //@ts-ignore
-              return !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED);
-            } else if (perm === HiddenEntityLinkPermissions.OBSERVER) {
-              //@ts-ignore
-              return !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER);
-            } else if (perm === HiddenEntityLinkPermissions.OWNER) {
-              //@ts-ignore
-              return !doc.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER);
-            } else {
-              return false;
-            }
-          } else {
-            return true;
-          }
-        }
-      })
-      .replaceWith((index, a) => {
-        const pos = a.indexOf("</i>");
-        return pos < 0 ? a : a.slice(pos + 4);
-      });
+/** Apply the same GM-only badge and stripe pattern in the directory and draft preview. */
+export function renderGMMarker(row, doc, context, compact, markInherited) {
+  const kind = markerKind(doc, context, markInherited);
+  if (!kind) {
+    if (row.hasAttribute("data-hel-state")) clearRow(row);
     return;
-  };
+  }
+  const folder = doc.documentName === "Folder";
+  const host = folder ? row.querySelector(":scope > .folder-header") : row;
+  if (!host) return;
+  const override = doc.getFlag(MODULE_ID, "hidden");
+  const state = override === true ? "hide" : override === false ? "show" : "inherit";
+  if (row.dataset.helState !== state) row.dataset.helState = state;
+  row.classList.toggle(symbol, compact);
+  const previous = badges.get(row);
+  if (row.dataset.helKind === kind && previous?.parentElement === host) return;
+  previous?.remove();
+  row.classList.add(marker);
+  row.dataset.helKind = kind;
+  const badge = row.ownerDocument.createElement("span");
+  badge.className = "hel-badge";
+  badge.title = game.i18n.localize(MODULE_ID + ".panel." + kind);
+  const icon = row.ownerDocument.createElement("i");
+  icon.className = "fa-solid fa-" + badgeIcons[kind];
+  icon.setAttribute("aria-hidden", "true");
+  const label = row.ownerDocument.createElement("span");
+  label.textContent = badge.title;
+  badge.append(icon, label);
+  host.insertBefore(badge, folder ? host.querySelector("button") : null);
+  badges.set(row, badge);
+}
 
-  // hideEntityLink = async function (entityID, entities) {
-  // 	const entity = entities.find((e) => {
-  // 		return e && e.id === entityID;
-  // 	});
-  // 	if (entity) {
-  // 		const hasFlagHide = foundry.utils.hasProperty(
-  // 			entity,
-  // 			`flags.${MODULE_ID}.${HiddenEntityLinkFlags.HIDDEN}`
-  // 		);
-  // 		if (hasFlagHide) {
-  // 			await entity.setFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN, true);
-  // 		}
-  // 	}
-  // };
+function rowRenderer(type) {
+  const context = ruleContext(type);
+  if (!context) return null;
+  const user = game.user;
+  if (!user.isGM) {
+    return (row, doc) => {
+      row.classList.toggle(hidden, hiddenByRule(doc, user, context));
+    };
+  }
+  const inherited = setting("add-css-unhideshow");
+  const compact = setting("no-background-only-symbol");
+  return (row, doc) => renderGMMarker(row, doc, context, compact, inherited);
+}
 
-  // unhideEntityLink = async function (entityID, entities) {
-  // 	const entity = entities.find((e) => {
-  // 		return e && e.id === entityID;
-  // 	});
-  // 	if (entity) {
-  // 		const hasFlagHide = foundry.utils.hasProperty(
-  // 			entity,
-  // 			`flags.${MODULE_ID}.${HiddenEntityLinkFlags.HIDDEN}`
-  // 		);
-  // 		if (hasFlagHide) {
-  // 			await entity.unsetFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN);
-  // 		}
-  // 	}
-  // };
+function indexRows(html, visit) {
+  const index = { entries: new Map(), folders: new Map() };
+  for (const row of html.querySelectorAll(".directory-item[data-entry-id], .directory-item[data-folder-id]")) {
+    const entryId = row.getAttribute("data-entry-id");
+    const id = entryId ?? row.getAttribute("data-folder-id");
+    (entryId ? index.entries : index.folders).set(id, row);
+    visit?.(row, id, !entryId);
+  }
+  indexes.set(html, index);
+  return index;
+}
 
-  // showEntityLink = async function (entityID, entities) {
-  // 	const entity = entities.find((e) => {
-  // 		return e && e.id === entityID;
-  // 	});
-  // 	if (entity) {
-  // 		const hasFlagHide = foundry.utils.hasProperty(
-  // 			entity,
-  // 			`flags.${MODULE_ID}.${HiddenEntityLinkFlags.HIDDEN}`
-  // 		);
-  // 		if (hasFlagHide) {
-  // 			await entity.setFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN, false);
-  // 		}
-  // 	}
-  // };
+/** Refresh only the changed rows. A partial redraw can invalidate the directory's previous index. */
+export function updateDirectoryRows(type, html, docs) {
+  const mark = rowRenderer(type) ?? clearRow;
+  let index = indexes.get(html);
+  let rebuilt = false;
+  for (const doc of docs.values()) {
+    const folder = doc.documentName === "Folder";
+    const key = folder ? "folders" : "entries";
+    const attr = folder ? "data-folder-id" : "data-entry-id";
+    let row = index?.[key].get(doc.id);
+    if (!row || !html.contains(row) || row.getAttribute(attr) !== doc.id) {
+      // Some changes concern documents Foundry never rendered. Avoid one DOM search per missing ID.
+      if (docs.size > 1) {
+        if (!rebuilt) index = indexRows(html);
+        rebuilt = true;
+        row = index[key].get(doc.id);
+      } else {
+        row = html.querySelector(".directory-item[" + attr + '="' + CSS.escape(doc.id) + '"]');
+        if (row) index?.[key].set(doc.id, row);
+        else index?.[key].delete(doc.id);
+      }
+    }
+    if (!row) continue;
+    mark(row, doc);
+    if (folder) {
+      const collection = game.collections.get(type);
+      for (const child of row.querySelectorAll(".directory-item[data-entry-id]")) {
+        const entry = collection.get(child.dataset.entryId);
+        if (entry) mark(child, entry);
+      }
+    }
+  }
+}
 
-  /** Check the configured permission filter. */
-  _checkPermission = function (entity, user, setting) {
-    return API._checkPermission(entity, user, setting);
-  };
+/** Apply the module's presentation rules to existing Foundry rows only. */
+export class HiddenEntityLinks {
+  /** Apply per-folder overrides to a world directory. */
+  updateFolderHiddenEntityLinks(app, html) {
+    const mark = rowRenderer(app.documentName);
+    for (const row of html.querySelectorAll(".directory-item[data-folder-id]")) {
+      const folder = game.folders.get(row.dataset.folderId);
+      if (folder && folder.type === app.documentName) (mark ?? clearRow)(row, folder);
+    }
+  }
 
-  /** Read the document visibility override. */
-  _checkState = function (entity) {
-    return API._checkState(entity);
-  };
+  /** Refresh a single row without rebuilding the sidebar. */
+  updateHiddenEntityLinks(doc, html) {
+    if (!directories[doc.documentName] || doc.pack) return;
+    updateDirectoryRows(doc.documentName, html, new Map([[doc.id, doc]]));
+  }
 
-  // userUpdated(user) {
-  //   for (let user_div of $('.hidden-entity-links-user')) {
-  //     let id = $(user_div).attr('data-user-id');
-  //     if (id == user.id) {
-  //       $(user_div).css('background-color', user.color);
-  //     }
-  //   }
-  // }
+  /** Index rows while applying the current rules to a newly rendered world directory. */
+  directoryRenderedHiddenEntityLinks(app, html) {
+    const type = app.documentName;
+    if (!directories[type] || app.collection !== game.collections.get(type)) return;
+    const mark = rowRenderer(type);
+    if (!mark) {
+      if (!indexes.delete(html)) return;
+      for (const row of html.querySelectorAll(".directory-item." + hidden + ", .directory-item." + marker))
+        clearRow(row);
+      return;
+    }
+    indexRows(html, (row, id, folder) => {
+      const doc = folder ? game.folders.get(id) : app.collection.get(id);
+      if (doc && (!folder || doc.type === type)) mark(row, doc);
+    });
+  }
 
-  // hiddenTable(wrapped, ...args) {
-  //   if (this.getFlag(MODULE_ID, HiddenEntityLinkFlags.HIDDEN_TABLE)) {
-  //     try {
-  //       args[0].rollMode = "gmroll";
-  //     } catch {
-  //       args.push({ rollMode: "gmroll" });
-  //     }
-  //   }
-  //   return wrapped(...args);
-  // }
+  /** Update rendered content without editing rich text or saving any document. */
+  hideRenderedHiddenEntityLinks(_sheet, html) {
+    renderLinks(html);
+  }
+}
+
+/** Filter the scene list without ever editing navigation or ownership on the Scene document. */
+export function renderNavigation(_app, html, changes) {
+  const rule = navigationRule(game.user);
+  const enabled = setting("hide-scenes");
+  const filter = setting("level-permission-scenes-nav-name");
+  for (const row of html.querySelectorAll("[data-scene-id]")) {
+    if (changes && !changes.has(row.dataset.sceneId)) continue;
+    const scene = game.scenes.get(row.dataset.sceneId);
+    if (!scene) continue;
+    row.classList.toggle(hidden, hideNavigation(scene, game.user, rule));
+    if (row.dataset.action !== "viewScene") continue;
+    const label = row.querySelector(".ellipsis");
+    const realName = enabled && (game.user.isGM || (filter && !matchesFilter(scene, game.user, filter)));
+    if (!label) continue;
+    if (realName) {
+      label.dataset.helOriginalName ??= label.textContent;
+      if (label.textContent !== scene.name) label.textContent = scene.name;
+    } else if (label.dataset.helOriginalName !== undefined) {
+      label.textContent = label.dataset.helOriginalName;
+      delete label.dataset.helOriginalName;
+    }
+  }
+}
+
+/** Limit the character picker to eligible actors without clearing an existing character. */
+export function renderUserConfig(app, html) {
+  const folder = setting("specificFolderActorsOnPlayerList");
+  const filter = ruleContext("Actor");
+  if (filter === null && (!folder || folder === "0")) return;
+  for (const option of html.querySelectorAll('select[name="character"] option[value]')) {
+    const actor = game.actors.get(option.value);
+    if (!actor || option.selected) continue;
+    if (hiddenInPath(actor, app.document, filter) || (folder && folder !== "0" && actor.folder?.id !== folder)) {
+      option.remove();
+    }
+  }
+}
+
+/** Apply tab preferences only to the sidebar, preserving the underlying documents and other applications. */
+export function renderSidebar(app, html) {
+  const gm = game.user.isGM;
+  for (const tab of sidebarTabs) {
+    const hide = setting("hide" + tab);
+    const button = html.querySelector('#sidebar-tabs [data-tab="' + tab + '"]');
+    button?.closest("li")?.classList.toggle(hidden, !gm && hide);
+    button?.classList.toggle(MODULE_ID + "-tab", gm && hide);
+    html.querySelector('.sidebar-tab[data-tab="' + tab + '"]')?.classList.toggle(hidden, !gm && hide);
+  }
+  if (gm) return;
+  const buttons = [...html.querySelectorAll("#sidebar-tabs button[data-tab]")];
+  const active = buttons.find((button) => button.dataset.tab === app.tabGroups.primary);
+  if (active?.closest("." + hidden)) {
+    const fallback = buttons.find((button) => !button.closest("." + hidden));
+    if (fallback) app.changeTab(fallback.dataset.tab, "primary");
+  }
+}
+
+/** Hide track details while preserving global volume controls. */
+export function renderPlaylist(_app, html) {
+  html.classList.toggle(MODULE_ID + "-soundtracks", !game.user.isGM && setting("hide-soundtracks"));
 }

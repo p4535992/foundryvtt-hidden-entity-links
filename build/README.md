@@ -9,7 +9,7 @@ Run these npm commands from the repository root.
 | clean.js          | `npm run clean`                                                     | Clean marked module output while preserving live compendiums                                  |
 | packs.js          | `npm run pack` / `npm run unpack`                                   | Compile or extract declared compendiums                                                       |
 | link.js           | `npm run link`                                                      | Link the built module to the configured Foundry Data directory                                |
-| foundry.js        | `npm run foundry -- --version 12`                                   | Start the selected local Foundry installation                                                 |
+| foundry.js        | `npm run foundry -- --version 14`                                   | Start the selected local Foundry installation                                                 |
 | upstream.js       | `npm run upstream:check`                                            | Explicitly compare the reviewed upstream source files                                         |
 | check-source.js   | `npm run lint:json`                                                 | Validate JSON, literal identity constants, three-way version equality, and translation source |
 | build.js          | `npm run build` / `npm run dev` / `npm run watch` / `npm run stage` | Build the module using Vite                                                                   |

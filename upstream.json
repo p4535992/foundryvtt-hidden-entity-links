@@ -197,8 +197,8 @@
   ],
   "localAdditions": [
     {
-      "localPaths": ["src/module.js", "src/scripts/api.js", "src/scripts/socket/module-socket.js"],
-      "decision": "Keep the Foundry 12 runtime, document flags, libWrapper and socketlib integrations."
+      "localPaths": ["src/module.js", "src/scripts/api.js", "src/scripts/context-menus.js"],
+      "decision": "Use Foundry 14 directory menus and document update hooks while preserving existing flags and settings."
     }
   ]
 }

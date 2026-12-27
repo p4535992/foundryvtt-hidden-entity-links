@@ -1,0 +1,112 @@
+import { MODULE_ID } from "./constants.js";
+import { explainVisibility, resolveDocument, rootDocument, ruleContext, setting } from "./visibility.js";
+
+const linkSelector = "a.content-link, a[data-link][data-uuid]";
+const selector = linkSelector + ", span.hel-inert";
+const originals = new WeakMap();
+
+function linkPolicy(target, contexts) {
+  const type = rootDocument(target)?.documentName;
+  if (!contexts.has(type)) contexts.set(type, ruleContext(type));
+  return explainVisibility(target, game.user, contexts.get(type)).link;
+}
+
+function modeFor(link, contexts) {
+  const { uuid, pack } = link.dataset;
+  if (pack || uuid?.startsWith("Compendium.")) {
+    if (!setting("disguise-unreachable-links")) return "allow";
+    const collection = pack
+      ? game.packs.get(pack)
+      : game.packs.find((p) => uuid.startsWith("Compendium." + p.collection + "."));
+    return collection?.visible ? "allow" : "text";
+  }
+  const doc = resolveDocument(uuid);
+  if (doc) return linkPolicy(doc, contexts);
+  return setting("disguise-unreachable-links") && (uuid || link.classList.contains("broken")) ? "text" : "allow";
+}
+
+// Keep the original anchor off the DOM. No UUID, tooltip, drag data or label on a masked span.
+function update(node, cache, contexts) {
+  const link = originals.get(node) ?? node;
+  if (node.closest("[contenteditable=true], .ProseMirror")) return;
+  const { uuid } = link.dataset;
+  let mode = uuid && cache.get(uuid);
+  if (!mode) {
+    mode = modeFor(link, contexts);
+    if (uuid) cache.set(uuid, mode);
+  }
+  if (mode === "allow") {
+    if (node !== link) node.replaceWith(link);
+    return;
+  }
+  const span = node === link ? link.ownerDocument.createElement("span") : node;
+  span.className = "hel-inert hel-" + mode;
+  const label = mode === "mask" ? game.i18n.localize(MODULE_ID + ".panel.maskedTitle") : link.textContent.trim();
+  if (span.textContent !== label) span.textContent = label;
+  if (node === link) {
+    originals.set(span, link);
+    link.replaceWith(span);
+  }
+}
+
+/** Re-evaluate only enriched anchors and previously substituted labels. */
+export function renderLinks(root, changed) {
+  if (game.user.isGM) return;
+  const cache = new Map(),
+    contexts = new Map();
+  for (const node of root.querySelectorAll(selector)) {
+    if (changed) {
+      const uuid = (originals.get(node) ?? node).dataset.uuid;
+      if (!uuid || (!changed.has(uuid) && !changed.has(uuid.split(".", 2).join(".")))) continue;
+    }
+    update(node, cache, contexts);
+  }
+}
+
+let scheduled = false;
+let pending = new Set();
+/** Coalesce changes on open sheets and chat into a single pass per frame. */
+export function refreshLinks(uuid) {
+  if (!globalThis.document || game.user.isGM) return;
+  if (uuid) pending?.add(uuid);
+  else pending = null;
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    const changed = pending;
+    pending = new Set();
+    renderLinks(document, changed);
+  });
+}
+
+function guard(event) {
+  const link = event.target.closest?.(linkSelector);
+  if (!link || game.user.isGM || modeFor(link, new Map()) === "allow") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+/** Cover dynamically inserted content, including chat, roll results and custom sheets. */
+export function watchLinks() {
+  if (!globalThis.document || game.user.isGM) return;
+  for (const type of ["click", "auxclick", "dragstart", "contextmenu"]) document.addEventListener(type, guard, true);
+  Hooks.on("activateNote", (note) => {
+    const target = note.document?.page ?? note.document?.entry;
+    if (target && !game.user.isGM && linkPolicy(target, new Map()) !== "allow") return false;
+  });
+  const observer = new MutationObserver((records) => {
+    const cache = new Map(),
+      contexts = new Map();
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1 || !node.isConnected || originals.has(node)) continue;
+        if (node.matches(linkSelector)) update(node, cache, contexts);
+        else if (node.childElementCount)
+          for (const link of node.querySelectorAll(linkSelector)) update(link, cache, contexts);
+      }
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  renderLinks(document);
+}

@@ -1,19 +1,30 @@
-export const HiddenEntityLinkFlags = {
-  HIDDEN: "hidden",
-  // HIDDEN_TABLE: "hiddenTable",
-  HIDDEN_TITLE: "hiddenTitle",
+/** World document types and the stored setting suffixes used since v12. */
+export const directories = {
+  Actor: "actors",
+  Item: "items",
+  JournalEntry: "journals",
+  RollTable: "rolltables",
+  Cards: "cards",
+  Scene: "scenes",
 };
 
-// export const HiddenEntityLinkTypeMap = {
-// 	JournalEntry: "journal",
-// 	Actor: "actors",
-// 	RollTable: "tables",
-// 	Scene: "scenes",
-// 	Card: "cards",
-// 	Playlist: "playlists",
-// 	Item: "items",
-// };
+export const sidebarTabs = [
+  "chat",
+  "combat",
+  "scenes",
+  "placeables",
+  "actors",
+  "items",
+  "journal",
+  "tables",
+  "cards",
+  "macros",
+  "playlists",
+  "compendium",
+  "settings",
+];
 
+/** Persisted filter values. These are distinct from Foundry ownership levels. */
 export const HiddenEntityLinkPermissions = {
   EMPTY: 0,
   NONE: 1,
@@ -22,10 +33,4 @@ export const HiddenEntityLinkPermissions = {
   OWNER: 4,
   ONLY_LIMITED: 5,
   ONLY_OBSERVER: 6,
-};
-
-export const HiddenEntityLinkState = {
-  HIDE: 0,
-  UNHIDE: 1,
-  SHOW: 2,
 };

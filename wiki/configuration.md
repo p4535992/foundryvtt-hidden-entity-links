@@ -1,30 +1,62 @@
 # Configuring visibility
 
-As a GM, open **Configure Settings → Hidden Entity Links**. Enable hiding for each document type you want to manage. Save and reload when Foundry asks. The document switches, sidebar tab switches and permission filters start off.
+As a GM, open **Configure Settings → Hidden Entity Links → Edit visibility**. Pick a document type, select **Enable rules for this document type** and save. You can also right-click a world document or folder and choose **Visibility and links**. The first time you enable a type, the change applies to its entire directory.
 
-## Documents and folders
+[Open the Foundry 14 screenshot gallery](screenshots.md) · [Watch the tutorials](tutorials.md)
 
-Right-click an entry in an enabled directory. The menu offers the actions available for its current state.
+## Defaults and exceptions
 
-| Action                   | Effect for players                                         | GM marker                                                  |
-| ------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------- |
-| **Hide entity**          | Hides the row even if the player owns the document.        | [Yellow stripes](images/hide-actor.png)                    |
-| **Show entity**          | Shows the row even if the permission filter would hide it. | [Blue stripes](images/show-actor.png)                      |
-| **Unhide/Unshow entity** | Clears the override and restores the permission rule.      | [Optional orange stripes](images/clear-actor-override.png) |
+Set the directory and link choices independently. Each choice uses the nearest explicit rule, starting with the individual document, then the innermost folder, its parents, the document type and the world default. **Inherit** removes that local choice. At the world level **Foundry** leaves the directory alone. By default **Auto** masks references to hidden entries.
 
-**Hide this folder** hides the folder in the player directory. **Unhide this folder** restores it with its previous document overrides. The **all entities** actions change the individual documents directly in that folder. They do not recurse into subfolders.
+- **Directory** controls a row. **Show** can keep an entry visible to a player only if Foundry already lists it. A type's ownership filter applies when that type inherits its directory rule, before falling back to the world default.
+- **Include subfolders** extends a folder rule to nested entries. New documents automatically use the rule. Moving a document changes which folder rules apply and preserves its own choices. The preview counts the documents in scope, including exceptions.
+- **Hide the folder and everything inside** hides the entire path, including rows explicitly marked **Show**. To allow visible exceptions, keep the folder visible and use **Hide** for its entries. A hidden sidebar tab also removes the path through that tab. Tab switches are independent of link policy.
+- **Player preview** shows the selected player's directory rule, the source of each choice, a sample reference and their native ownership level. The sample is a preview. Foundry decides which document views the user may actually open.
+- **Clear local rules** resets the choices at the current scope. Save to apply, or use **Discard**. The separate world reset preserves folder and document flags.
 
-![Bulk actions on an actor folder](images/actor-folder-menu.png)
+| Quick choice  | Directory | Standard content links                                                        |
+| ------------- | --------- | ----------------------------------------------------------------------------- |
+| **Secret**    | Hide      | Mask the title and block activation.                                          |
+| **Link only** | Hide      | Keep an active reference subject to native access and any configured minimum. |
+| **Visible**   | Show      | Keep the normal link where access allows.                                     |
 
-The **Disable the background** setting replaces stripes with a small symbol. The **Add css style** option also marks entries without an override. Disabling right-click commands leaves existing overrides in place.
+## Links and player access
 
-See sample GM views for [actors](images/actor-directory.png), [items](images/item-directory.png), [journal entries](images/journal-directory.png) and [roll tables](images/roll-table-directory.png). These screenshots come from earlier releases, so wording and icons may vary.
+**Auto** masks a hidden destination, including a document inside a hidden folder. **Active** opts into a direct link even when the row is hidden. **Text only** keeps the original title and removes the action. **Mask** replaces both the label and the action with a neutral reference. A link to an individual journal page uses the parent journal rules and checks access to the page itself.
+
+Rendered Foundry content links are covered in journals, chat, sheet descriptions and roll results, including dynamically added standard anchors in the main window. Changes apply to open views. A blocked link also prevents the normal map note activation for that journal or page. The icon, its label and unrelated map objects stay in place. Use safe names for visible notes.
+
+> [!IMPORTANT]
+> This module changes presentation. It never writes native ownership, scene navigation or journal text. A user with permission may still access the original via a token, a macro, a UUID, another module or a sheet already open. Raw text, editor source, custom actions, compendium indexes and separate browser windows are outside the world link rules. Use Foundry permissions to protect sensitive material. Disabling the module and reloading restores native behavior. Saved module settings and flags are inert while disabled.
+
+## GM sidebar markers
+
+Check **GM sidebar** in the right column of the editor. It previews the draft, while the actual sidebar shows saved choices. The preview also works in a world without a player account. The separate player preview requires a player.
+
+![The GM’s journal sidebar with Secret and Link only entries](images/v14/gm-sidebar.png)
+
+| Marker                                                   | Meaning                                                                               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Yellow and black stripes with a lock                     | **Secret** hides the entry and masks the link.                                        |
+| Turquoise stripes in the opposite direction with a chain | **Link only** hides the entry and retains the native access check.                    |
+| Blue check                                               | An explicit **Show** choice. Foundry still controls access.                           |
+| Purple letter or crossed eye                             | **Text only** or **Mask** is applied to links. Check directory visibility separately. |
+
+The marker reflects rules that apply independently of a player's ownership. To check a specific user's filters and access, use **Player preview**. **Compact markers** keeps an icon and a colored edge, with no background pattern or label.
+
+[![Apply a folder rule, then make an exception](images/v14/folder-rules.gif)](videos/v14/folder-rules.webm)
+
+## Quick commands
+
+The legacy menu remains available in managed directories. **Hide entity** and **Show entity** change only the directory choice. **Clear visibility override** makes it inherit again. A separate link choice survives.
+
+**Hide this folder** and **Unhide this folder** affect the container. The older **Hide entries**, **Show entries** and **Clear entry overrides** commands write the directory override of every direct document in the folder, including existing exceptions. They leave nested entries and link choices alone. Choose the folder editor to preserve exceptions and cover future documents.
 
 ## Permission filters
 
 For actors, items, journal entries, roll tables and cards, choose a filter for each enabled directory. The rule uses the current player's ownership of each document. A manual override wins.
 
-![Actor permission dropdown](images/permission-menu.png)
+The table uses the historical filter labels. The new editor spells out which levels each choice includes.
 
 In this [GM view](images/permissions-gm.png), four actors are named after the player's ownership level. Each link below shows what that player sees with no manual overrides.
 
@@ -42,25 +74,20 @@ For a merchant, choose **ONLY LIMITED** if you want to hide just that ownership 
 
 ## Scenes and navigation
 
-Enable scene hiding to use [Hide entity](images/hide-scene.png) and [Show entity](images/show-scene.png) in the Scenes directory. The GM sees a [marker on hidden scenes](images/hidden-scene-marker.png).
+Enable the **Scenes** document type in the editor to use **Hide entity** and **Show entity** in the Scenes directory. Enable **Apply visibility to scene navigation** to apply those overrides to the navigation bar too. The GM keeps the scene controls. Players see only the entries their Foundry permissions and the module rules allow.
 
-> [!WARNING]
-> With **Scenes on navigation bar** enabled, hiding an individual scene turns off navigation and sets its default ownership to **None**. Showing it turns navigation back on. Check and restore the previous ownership manually if needed.
+**Hide scenes in navigation by ownership** filters other navigation entries. **Use navigation names by ownership** selects who sees the alternate name. Leave this filter unset to preserve the normal player label. Outside the selected levels, players see the real scene name. Use safe names if the title might reveal a spoiler.
 
-Use **Navigation Bar Minimum Permission** and **Navigation Name Maximum Permission** to control which players see navigation and scene names. Set a spoiler-free navigation name and check it while connected as a player. A scene name can appear during loading.
+Version 14 changes only the display. Earlier versions could disable navigation or set default ownership to **None**. The module cannot infer the former values. Review each affected scene before inviting players.
 
 ## Links, tabs and soundtracks
 
-- **Disguise unreachable links** replaces restricted links in journals, journal pages, actors and items with their visible text for players. By default, a resolved world document requires at least **Limited** ownership for a clickable link. You can change this threshold separately. Choose neutral link text to avoid revealing spoilers.
-- **Hidden … Directory** settings hide entire [sidebar tabs](images/sidebar-tabs.jpg) for players. Keep Settings available so players can adjust their client preferences.
-- **Soundtracks** hides [track names and playback controls](images/hidden-soundtrack.png) from players.
-- **Enable debugging** applies to the current client. **Reset settings to default** clears stored module world settings after confirmation. Document flags remain in place.
+- **Disguise inaccessible links** also filters links outside managed directories. The default minimum is **Limited**. Raise **Minimum ownership for links** to restrict activation further. Choose **Mask** to conceal a sensitive title.
+- Use the **Hide … tab** switches to hide [sidebar tabs](images/sidebar-tabs.jpg) for players. Keep Settings available for client preferences. When a tab disappears, the module selects another available tab.
+- **Hide soundtrack details** hides [track names and playback controls](images/hidden-soundtrack.png) while leaving global volume controls available.
+- **Character selection folder** limits the choices in user configuration. The current character stays selected. Choose **All actor folders** to remove the folder restriction.
+- **Log startup details** applies to the current client. The reset dialog restores module world settings while preserving document overrides.
 
-## Known limitations in version 12.0.0
+## Troubleshooting
 
-- **Specific folder actors on player list** remains in the settings, but the actor selection filter is inactive in this version.
-- **Hidden Actors Directory** currently targets the Items tab. To hide selected actors use the actor document rules.
-- **Show entity** on a single item refreshes the directory without saving a Show override. Use **Unhide/Unshow entity** to restore the normal permission rule.
-- The module can hide roll table entries. The old GM-only roll option moved to Better Rolltables in version 1.2.4.
-
-The manifest lists potential conflicts with Disguise Unreachable Links, Hidden Tables, Hidden Soundtracks, Navbar Tweaks, Navigation Name and Hide Sidebar Tabs. If an option behaves unexpectedly, retry with just Hidden Entity Links and its two required dependencies in a test world.
+If a rule appears to have no effect, check the directory switch, any explicit override and the player's Foundry permissions. An explicit Show cannot grant access. Check hidden parent folders and tabs separately. If two modules manage the same interface, retry with just Hidden Entity Links active in a test world. See [the manifest](../src/module.json) for declared conflicts.

@@ -16,37 +16,40 @@
 
 ## Summary
 
-Hidden Entity Links lets a GM keep documents out of the players’ sidebar while keeping direct links available to players with the right permissions. For example, players can open a merchant from a scene without browsing every merchant in the Actors directory.
+Hidden Entity Links lets a GM control what players see in directories, scene navigation and standard Foundry links. Hide a secret journal and mask its references, or let players open a merchant through a link while keeping the actor out of the directory.
 
-This version targets **Foundry VTT 12** and requires **[libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)** and **[socketlib](https://github.com/manuelVo/foundryvtt-socketlib)**.
+Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without additional modules.
 
 ## Features
 
 - Hide or show individual actors, items, journal entries, roll tables, cards and scenes.
-- Hide a folder or apply a visibility override to the documents directly inside it.
+- Set world, type, folder and document rules with a per-player preview in English or Italian.
 - Filter directories by each player's ownership level. Manual overrides take priority.
 - Turn inaccessible links into plain text and hide selected sidebar tabs, soundtrack names and playlist controls.
 
-![A GM changes sidebar visibility with the context menu](wiki/images/hidden-entity-links.gif)
+The GM can tell **Secret** (yellow lock) from **Link only** (turquoise chain) before saving. The same markers appear in the sidebar. Players see neither badge.
+
+[![Set Secret and Link only in the Foundry 14 sidebar](wiki/images/v14/sidebar-markers.gif)](wiki/videos/v14/sidebar-markers.webm)
+
+[Watch all five tutorials](wiki/tutorials.md) · [View static screenshots](wiki/screenshots.md)
 
 ## Installation
 
-1. In Foundry, open **Setup → Add-on Modules → Install Module**.
-2. Search for **Hidden Entity Links** or paste the [release manifest URL](https://github.com/p4535992/foundryvtt-hidden-entity-links/releases/latest/download/module.json) into **Manifest URL** and select **Install**.
-3. Install **libWrapper** and **socketlib** if prompted.
-4. Open your world and enable all three modules under **Manage Modules**.
+For a published version, open [Releases](https://github.com/p4535992/foundryvtt-hidden-entity-links/releases) and choose a release for your Foundry generation. Copy the link to its **module.json** asset, then paste it into **Setup → Add-on Modules → Install Module → Manifest URL**.
 
-For a specific version, use the `module.json` attached to the corresponding [release](https://github.com/p4535992/foundryvtt-hidden-entity-links/releases).
+For a local build, extract `module.zip` into `Data/modules/`. Check that the manifest is at `Data/modules/hidden-entity-links/module.json` and restart Foundry. Enable **Hidden Entity Links** under **Manage Modules** in your world.
+
+Back up the world before upgrading. Existing Hide and Show overrides carry over. Check [navigation and ownership](wiki/configuration.md#scenes-and-navigation) on scenes managed by an earlier release.
 
 ## Hide your first actor
 
-1. As GM, open **Configure Settings → Hidden Entity Links**, enable hiding for **Actors**, save and reload when prompted.
-2. Right-click a merchant in the Actors directory and select **Hide entity**.
-3. Check the directory and the merchant's link as a player. Keep Foundry ownership set to the access that player needs.
-4. Select **Unhide/Unshow entity** to return to the permission rule, or **Show entity** to override it.
+1. As GM, open **Configure Settings → Hidden Entity Links → Edit visibility**. Select **Actors**, enable rules and save.
+2. Right-click a merchant in the Actors directory and choose **Visibility and links**.
+3. Choose **Link only** to keep a direct link available or **Secret** to mask the title and prevent opening through that link.
+4. Choose a player, check the preview and save. Use **Clear local rules** to inherit again.
 
 > [!IMPORTANT]
-> Use Foundry ownership to protect private content. Hiding a sidebar entry alone does not revoke access. The optional [scene navigation setting](wiki/configuration.md#scenes-and-navigation) can also change the scene's default ownership.
+> Use Foundry ownership to protect private content. This module never changes permissions. Other routes, including macros and tokens, remain available to authorized users. Disable the module and reload to restore native visibility and links.
 
 See the [settings and permission examples](wiki/configuration.md) or [browse the guides](wiki/README.md).
 

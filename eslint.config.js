@@ -7,39 +7,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 const foundryGlobals = Object.fromEntries(
-  [
-    "Hooks",
-    "game",
-    "ui",
-    "foundry",
-    "CONFIG",
-    "CONST",
-    "canvas",
-    "Handlebars",
-    "BUILD_MODE",
-    "$",
-    "Actor",
-    "Item",
-    "Scene",
-    "RollTable",
-    "Card",
-    "Journal",
-    "Macro",
-    "Playlist",
-    "TextEditor",
-    "FormApplication",
-    "Dialog",
-    "fromUuidSync",
-    "fromUuid",
-    "libWrapper",
-    "socketlib",
-    "SceneDirectory",
-    "CompendiumCollection",
-    "User",
-    "PlaylistSound",
-    "Token",
-    "TokenDocument",
-  ].map((name) => [name, "readonly"]),
+  ["Hooks", "game", "ui", "foundry", "CONST"].map((name) => [name, "readonly"]),
 );
 
 export default [

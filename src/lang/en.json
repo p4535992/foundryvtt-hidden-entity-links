@@ -2,185 +2,264 @@
   "hidden-entity-links": {
     "setting": {
       "hide-actors": {
-        "name": "Enable/disable the hidden functionality globally for Actors",
-        "hint": "If enabled and you are not a GM, users will not see hidden actors in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+        "name": "Manage actors",
+        "hint": "Enable visibility rules and GM context menus for actors."
       },
       "level-permission-actors": {
-        "name": "Set level permission actors to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Hide actors by ownership",
+        "hint": "Hide this level and lower levels, or choose ONLY for an exact match. Explicit Show and Hide take priority."
       },
       "hide-items": {
-        "name": "Enable/disable the hidden functionality globally for Items",
-        "hint": "If enabled and you are not a GM, users will not see hidden items in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+        "name": "Manage items",
+        "hint": "Enable visibility rules and GM context menus for items."
       },
       "level-permission-items": {
-        "name": "Set level permission items to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Hide items by ownership",
+        "hint": "Hide this level and lower levels, or choose ONLY for an exact match. Explicit Show and Hide take priority."
       },
       "hide-journals": {
-        "name": "Enable/disable the hidden functionality globally for Journal Entries",
-        "hint": "If enabled and you are not a GM, users will not see hidden journals in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+        "name": "Manage journal entries",
+        "hint": "Enable visibility rules and GM context menus for journal entries."
       },
       "level-permission-journals": {
-        "name": "Set level permission journals to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Hide journal entries by ownership",
+        "hint": "Hide this level and lower levels, or choose ONLY for an exact match. Explicit Show and Hide take priority."
       },
       "hide-rolltables": {
-        "name": "Enable/disable the hidden functionality globally for Roll Tables",
-        "hint": "If enabled and you are not a GM, users will not see hidden roll tables in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+        "name": "Manage roll tables",
+        "hint": "Enable visibility rules and GM context menus for roll tables."
       },
       "level-permission-rolltables": {
-        "name": "Set level permission rolltables to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Hide roll tables by ownership",
+        "hint": "Hide this level and lower levels, or choose ONLY for an exact match. Explicit Show and Hide take priority."
       },
       "hide-cards": {
-        "name": "Enable/disable the hidden functionality globally for Cards",
-        "hint": "If enabled and you are not a GM, users will not see hidden cards in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
+        "name": "Manage cards",
+        "hint": "Enable visibility rules and GM context menus for cards."
       },
       "level-permission-cards": {
-        "name": "Set level permission cards to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Hide cards by ownership",
+        "hint": "Hide this level and lower levels, or choose ONLY for an exact match. Explicit Show and Hide take priority."
       },
       "hide-scenes": {
-        "name": "Enable/disable the hidden functionality globally for Scenes",
-        "hint": "If enabled and you are not a GM, users will not see hidden scenes in the sidebar anymore, if you enabled/disabled this later the hidden entity regain the hidden state"
-      },
-      "level-permission-scenes": {
-        "name": "Set level permission scenes to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Manage scenes",
+        "hint": "Enable visibility rules and GM context menus for scenes."
       },
       "hide-scenes-nav": {
-        "name": "Enable/disable the hidden functionality globally for Scenes on navigation bar",
-        "hint": "If enabled and you are not a GM, and the setting 'Hide Scenes' is enabled too, users will not see hidden scenes in the navigation bar and the permission on the scene wil be limited only to GM"
+        "name": "Hide flagged scenes in navigation",
+        "hint": "Apply scene overrides to the navigation bar. This preserves scene ownership and navigation settings."
       },
       "level-permission-scenes-nav": {
-        "name": "Navigation Bar Minimum Permission",
-        "hint": "Set a minimum role for the navigation bar to appear. Note that this does not hide the Navbar or scene name while the page is loading. Default is 'Always show Navbar'."
+        "name": "Hide scenes in navigation by ownership",
+        "hint": "Hide navigation entries for players matching this filter."
       },
       "level-permission-scenes-nav-name": {
-        "name": "Navigation Name Maximum Permission",
-        "hint": "Permissions above which the navbar will always show the real name of the scene, instead of the 'Navigation Name' configured in the Scene settings. This is useful to avoid spoilers, while still allowing the GM to distinguish between scenes. For example, the players might just see 'City', but the GM sees 'City (before attack)', 'City (during attack)' and 'City (after attack)'. Default is 'Empty'."
+        "name": "Use navigation names by ownership",
+        "hint": "Leave unset to use the navigation name for all players. With a filter, other players see the real scene name."
       },
       "no-background-only-symbol": {
-        "name": "Disable the background just add the symbol image",
-        "hint": "If enable the background of the entity is no more colored, will just add the symbol image like in the default scene directory, can be useful for compatibility with others modules"
+        "name": "Compact markers",
+        "hint": "Keep the status icon and a colored edge in the GM sidebar without stripes or labels."
       },
       "disguise-unreachable-links": {
-        "name": "Disguise unreachable links for all non GM player",
-        "hint": "When displaying journal entries or actors to players, if the linked document is not reachable then the special link presentation will be replaced by just the normal text. Thus players will not realise that there is another document to which they don't have access. By accessible, we mean that the player has at least LIMITED permission on that document"
+        "name": "Disguise inaccessible links",
+        "hint": "Display restricted content links as plain text, including in unmanaged directories."
       },
       "level-permission-disguise-unreachable-links": {
-        "name": "Set level permission to show the referenced link on the javascript editor of foundry to hide for non GM user",
-        "hint": "This property hide all the referenced link on the javascript editor for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting."
+        "name": "Minimum ownership for links",
+        "hint": "Require at least this level for a link. The default is Limited."
       },
       "add-css-unhideshow": {
-        "name": "Add css style to all the entity are not in the 'hide state' or the 'show state'",
-        "hint": "If enable this setting enable the css background/image to all the entities on the sidebars"
+        "name": "Mark entries without overrides",
+        "hint": "Show a marker on entries that follow the ownership filter."
       },
       "level-permission": {
-        "name": "Set level permission to hide for non GM user",
-        "hint": "This property hide all the entities of this type for non GM user with this level of permission. ATTENTION: no css visualization is active with this setting.",
-        "empty": "-",
+        "empty": "No filter",
         "none": "NONE",
         "observer": "OBSERVER",
         "limited": "LIMITED",
         "owner": "OWNER",
-        "default": "DEFAULT",
         "onlyobserver": "ONLY OBSERVER",
         "onlylimited": "ONLY LIMITED"
       },
       "disable-voices": {
-        "name": "Disable voice from the right click context entities and folders",
-        "hint": "Someone can find the permission manager just enough for their use, this setting let you the possibility to disable the voice feature. ATTENTION: It will not reset already esisting entities"
+        "name": "Disable visibility commands",
+        "hint": "Remove the module commands from right-click menus while keeping saved overrides."
       },
       "hidechat": {
-        "name": "Hidden Chat Directory",
-        "hint": " "
+        "name": "Hide the Chat tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidecombat": {
-        "name": "Hidden Combat Tracker Directory",
-        "hint": " "
+        "name": "Hide the Combat tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidescenes": {
-        "name": "Hidden Scenes Directory",
-        "hint": " "
+        "name": "Hide the Scenes tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hideactors": {
-        "name": "Hidden Actors Directory",
-        "hint": " "
+        "name": "Hide the Actors tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hideitems": {
-        "name": "Hidden Items Directory",
-        "hint": " "
+        "name": "Hide the Items tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidejournal": {
-        "name": "Hidden Journal Directory",
-        "hint": " "
+        "name": "Hide the Journal tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidetables": {
-        "name": "Hidden Tables Directory",
-        "hint": " "
+        "name": "Hide the Roll Tables tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidecards": {
-        "name": "Hidden Cards Directory",
-        "hint": " "
+        "name": "Hide the Cards tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hideplaylists": {
-        "name": "Hidden Playlists Directory",
-        "hint": " "
+        "name": "Hide the Playlists tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidecompendium": {
-        "name": "Hidden Compendiums Directory",
-        "hint": " "
+        "name": "Hide the Compendiums tab",
+        "hint": "Hide this sidebar tab for players."
       },
       "hidesettings": {
-        "name": "Hidden Settings Directory",
-        "hint": "Not recommended"
+        "name": "Hide the Settings tab",
+        "hint": "Players may need this tab to adjust client settings."
       },
       "specificFolderActorsOnPlayerList": {
-        "name": "Specific folder actors on player list",
-        "hint": "In the list of actors to associate with the user, limit the selection to only those actors for which the user has permissions in this specific folder."
+        "name": "Character selection folder",
+        "hint": "Limit available character choices to actors in this folder. Current assignments are preserved."
       },
       "reset": {
-        "name": "Reset settings to default",
+        "name": "Reset visibility settings",
         "label": "Reset Settings To Default",
-        "hint": "This will reset all of the settings of back to the active game system's default."
+        "hint": "Restore world settings without clearing document overrides or client debugging."
       },
       "debug": {
-        "name": "Enable debugging",
+        "name": "Log startup details",
         "label": "Prints debug messages to the console",
-        "hint": " "
+        "hint": "Show module startup details in this client’s console."
       },
       "hide-soundtracks": {
-        "name": "Enable/disable the hidden functionality globally for Soundtracks",
-        "hint": "If enabled and you are not a GM, users will not see the soundtrack name and the playlist controlls"
+        "name": "Hide soundtrack details",
+        "hint": "Hide track names and playback controls for players."
+      },
+      "allActorFolders": "All actor folders",
+      "hideplaceables": {
+        "name": "Hide the Placeables tab",
+        "hint": "Hide this sidebar tab for players."
+      },
+      "hidemacros": {
+        "name": "Hide the Macros tab",
+        "hint": "Hide this sidebar tab for players."
+      },
+      "rules": {
+        "name": "Visibility and links",
+        "hint": "Set defaults, choose exceptions and preview the result for a player. Foundry permissions stay unchanged."
       }
     },
     "label": {
       "hide-entity": "Hide entity",
-      "unhide-entity": "Unhide/Unshow entity",
+      "unhide-entity": "Clear visibility override",
       "show-entity": "Show entity",
-      "hide-folder": "Hide all entities on this folder",
-      "unhide-folder": "Unhide/Unshow all entities on this folder",
-      "show-folder": "Show all entities on this folder",
+      "hide-folder": "Hide entries in this folder",
+      "unhide-folder": "Clear entry overrides in this folder",
+      "show-folder": "Show entries in this folder",
       "hide-folder-only": "Hide this folder",
-      "unhide-folder-only": "Unhide this folder",
-      "tableTextHiddenTable": "Hidden Table"
+      "unhide-folder-only": "Unhide this folder"
     },
     "dialogs": {
       "resetsettings": {
         "title": "Reset Module Settings",
-        "content": "Are you sure you want to reset all of the module settings to the current system's defaults? <strong>THIS CANNOT BE UNDONE!</strong>",
+        "content": "Restore all world settings for Hidden Entity Links? Document overrides will be preserved.",
         "confirm": "Reset Module Settings",
         "cancel": "Cancel"
-      },
-      "compendiumpermissions": {
-        "AllPlayers": "All Players",
-        "CanAccess": "Can Access",
-        "Default": "Default",
-        "HeaderText": "Configure access to this compendium, choosing to allow All Users to see it in the Compendium list, or this on a per User basis.  Note that a Compendium's Visibility overrides this - a compendium that you have set to not be visible will always be hidden to Users.",
-        "Hidden": "Hidden"
       }
+    },
+    "panel": {
+      "title": "Visibility and links",
+      "open": "Edit visibility",
+      "hint": "Set defaults, choose exceptions and preview the result for a player. Foundry permissions stay unchanged.",
+      "scope": "Rule scope",
+      "world": "Module",
+      "defaults": "World defaults",
+      "applies": "Defaults apply to managed directories. Select a type to enable it.",
+      "Actor": "Actors",
+      "Item": "Items",
+      "JournalEntry": "Journals",
+      "RollTable": "Roll tables",
+      "Cards": "Cards",
+      "Scene": "Scenes",
+      "type": "Document type",
+      "folder": "Folder",
+      "document": "Document",
+      "manage": "Enable rules for this document type",
+      "off": "Rules for this type are off. Saved choices take effect when enabled.",
+      "offShort": "Rules disabled",
+      "container": "Hide the folder and everything inside",
+      "list": "Directory",
+      "link": "Links",
+      "inherit": "Inherit",
+      "default": "Foundry",
+      "hide": "Hide",
+      "show": "Show",
+      "filter": "Hide by ownership when inheriting",
+      "none": "No filter",
+      "upNone": "No access",
+      "upLimited": "Limited and below",
+      "upObserver": "Observer and below",
+      "upOwner": "Everyone",
+      "onlyLimited": "Limited only",
+      "onlyObserver": "Observer only",
+      "navigation": "Apply visibility to scene navigation",
+      "auto": "Auto",
+      "allow": "Active",
+      "text": "Text only",
+      "mask": "Mask",
+      "inheritHint": "Use the nearest link rule from the folder, type or module.",
+      "autoHint": "Mask links to hidden entries. Other links follow Foundry access.",
+      "allowHint": "Keep a usable link even for a hidden entry, subject to Foundry access.",
+      "textHint": "Keep the original label and prevent opening via this link.",
+      "maskHint": "Replace the title with a neutral label and prevent opening via this link.",
+      "deep": "Include subfolders",
+      "affected": "entries in scope. Existing exceptions are preserved.",
+      "presets": "Quick choices",
+      "secret": "Secret",
+      "merchant": "Link only",
+      "public": "Visible",
+      "clear": "Clear local rules",
+      "preview": "Player preview",
+      "player": "Player",
+      "sample": "Example document",
+      "empty": "Preview requires a player and a document in this scope.",
+      "noAccess": "None",
+      "limited": "Limited",
+      "observer": "Observer",
+      "owner": "Owner",
+      "tabHidden": "Hidden sidebar tab",
+      "blocked": "Hidden folder ·",
+      "hidden": "Hidden",
+      "visible": "Visible",
+      "native": "Foundry link",
+      "access": "Foundry access",
+      "example": "Journal preview",
+      "see": "See also",
+      "maskedTitle": "Hidden reference",
+      "readOnly": "Access is read-only here. Players may still open the document through other Foundry tools.",
+      "local": "Local rule",
+      "search": "Find a folder or entry",
+      "refine": "Refine the search to see more entries.",
+      "unsaved": "Unsaved changes",
+      "saved": "Rules saved",
+      "discard": "Discard",
+      "save": "Save rules",
+      "confirm": "Discard unsaved changes and switch scope?",
+      "error": "Could not save all rules. Review the current settings.",
+      "gmSidebar": "GM sidebar"
     }
   }
 }

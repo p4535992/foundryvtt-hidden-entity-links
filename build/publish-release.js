@@ -33,7 +33,7 @@ export function normalizeReleaseRequest(version, channel, commit) {
     throw new Error(
       channel === "stable"
         ? "The stable workflow requires a version without a prerelease suffix."
-        : "The prerelease workflow requires a suffix such as 12.0.1-rc.1.",
+        : "The prerelease workflow requires a suffix such as 14.0.1-rc.1.",
     );
   }
   if (typeof commit !== "string" || !COMMIT_PATTERN.test(commit)) {
