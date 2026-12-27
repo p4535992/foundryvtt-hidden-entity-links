@@ -2,6 +2,14 @@
 
 These screenshots show one test world in Foundry 14.371 with D&D 5e 6.1.2. The GM configures a journal folder while a second browser shows the player's journal. The player retains **Observer** access throughout.
 
+## The GM sidebar
+
+The panel previews the marker before you save. The right-hand journal directory shows the result after saving. **Captain Vela** can be reached through an authorized link, while **The Secret Ledger** is masked.
+
+[![The GM panel and the actual journal directory on the right](images/v14/gm-preview.png)](videos/v14/sidebar-markers.webm)
+
+[See the sidebar up close](images/v14/gm-sidebar.png) · [Watch the tutorials](tutorials.md)
+
 ## 1. Set the world defaults
 
 Open **Configure Settings → Hidden Entity Links → Edit visibility**. Choose **Auto** to mask links to hidden destinations.
