@@ -20,6 +20,9 @@ Hidden Entity Links lets a GM control what players see in directories, scene nav
 
 Hidden Entity Links 14.0.0 targets **Foundry VTT 14**. It works without additional modules. When enabled, **libWrapper** also checks calls to the standard document link method.
 
+> [!IMPORTANT]
+> Use Foundry ownership to protect private content. This module never changes permissions. Other routes, including macros and tokens, remain available to authorized users. Disable the module and reload to restore native visibility and links.
+
 ## Features
 
 - Hide or show individual actors, items, journal entries, roll tables, cards and scenes.
